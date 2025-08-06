@@ -1,5 +1,7 @@
+import { Container, MenuItem, Select, } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import type { FC } from 'react'
-import { Outlet, NavLink , useNavigation } from "react-router";
+import { Outlet, NavLink, useNavigation } from "react-router";
 
 const navStyle = {
   display: 'flex',
@@ -11,7 +13,7 @@ export default function MainLayout() {
   const isNavigating = Boolean(navigation.location);
 
   return (
-    <div>
+    <Container>
       <nav style={navStyle}>
         <NavLink to="/">
           首頁
@@ -26,11 +28,14 @@ export default function MainLayout() {
           競標人
         </NavLink>
       </nav>
+
+      <ModeSwitcher />
+
       <main>
         {isNavigating && <GlobalSpinner />}
         <Outlet />
       </main>
-    </div>
+    </Container>
   );
 }
 
@@ -40,3 +45,24 @@ const GlobalSpinner: FC = () => (
     載入畫面中...
   </p>
 )
+
+//=============================================================================
+const ModeSwitcher: FC = () => {
+  const { mode, setMode } = useColorScheme();
+  if (!mode) {
+    return null;
+  }
+  return (
+    <Select
+      value={mode}
+      onChange={(event) =>
+        setMode(event.target.value as 'system' | 'light' | 'dark')
+      }
+      sx={{ minWidth: 120 }}
+    >
+      <MenuItem value="system">System</MenuItem>
+      <MenuItem value="light">Light</MenuItem>
+      <MenuItem value="dark">Dark</MenuItem>
+    </Select>
+  );
+}
