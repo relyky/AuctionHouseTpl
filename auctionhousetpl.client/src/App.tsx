@@ -3,10 +3,11 @@
  */
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from "@mui/material";
+import { zhTW } from '@mui/material/locale'
 import AppRouter from "./AppRouter";
 
 /**
- * 自訂 Theme。使用 useColorScheme() 指令切換。* 
+ * 自訂 Theme。之後可使用 useColorScheme() 指令切換 theme mode。* 
  */
 const customTheme = createTheme(
   {
@@ -20,6 +21,7 @@ const customTheme = createTheme(
       mode: 'light',
     },
   },
+  zhTW // 使用中文語系
 );
 
 export default function App() {
