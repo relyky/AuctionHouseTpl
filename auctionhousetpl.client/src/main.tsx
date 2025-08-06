@@ -1,5 +1,5 @@
 /**
- * ­t³d¾É¤Ş»P¨t²Î°òÂ¦ªì©l¤Æ¤u§@¡C
+ * è² è²¬å°å¼•èˆ‡ç³»çµ±åŸºç¤åˆå§‹åŒ–å·¥ä½œã€‚
  */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
