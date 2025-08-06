@@ -1,0 +1,10 @@
+import Swal from "sweetalert2";
+
+export default function AUC2040_AppForm() {
+
+  return (
+    <div>
+      <h1>AUC2040_AppForm</h1>
+    </div>
+  )
+}
