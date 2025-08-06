@@ -3,11 +3,16 @@
  */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider, createStore } from 'jotai'
 import App from './App.tsx'
 import './index.css'
 
+const store = createStore()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Provider store={store}>
+      <App />
+    </Provider>
   </StrictMode>,
 )

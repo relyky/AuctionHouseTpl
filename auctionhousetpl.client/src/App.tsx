@@ -1,24 +1,10 @@
 /**
- * 負責 routing page。
+ * 設定 UI theme 資源與其他全域組態。
  */
-
-import { createBrowserRouter, RouterProvider } from "react-router";
-import Home from './pages/home/AppForm'
-import Demo01 from './pages/Demo01/AppForm';
-
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Home />,
-  },
-  {
-    path: "/demo01",
-    element: <Demo01 />,
-  },
-]);
+import AppRouter from "./AppRouter";
 
 export default function App() {
   return (
-    <RouterProvider router={router} />
-  );
+    <AppRouter />
+  )
 }

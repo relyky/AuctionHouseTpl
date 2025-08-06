@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useAtomValue } from 'jotai';
+import { counterAtom } from '../../atoms/metaAtom';
 
 interface Forecast {
     date: string;
@@ -8,6 +10,7 @@ interface Forecast {
 }
 
 export default function Demo01_AppForm() {
+    const counterValue = useAtomValue(counterAtom)
     const [forecasts, setForecasts] = useState<Forecast[]>();
 
     useEffect(() => {
@@ -38,6 +41,7 @@ export default function Demo01_AppForm() {
 
     return (
         <div>
+        <h1>counterAtom: {counterValue}</h1>
             <h1 id="tableLabel">Weather forecast</h1>
             <p>This component demonstrates fetching data from the server.</p>
             {contents}
