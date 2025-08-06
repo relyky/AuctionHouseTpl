@@ -5,7 +5,25 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from "@mui/material";
 import { zhTW } from '@mui/material/locale'
 import AppRouter from "./AppRouter";
+import axios from 'axios'
 
+
+//-----------------------------------------------------------------------------
+
+/**
+ * 設定 Axios 互動之簡化錯誤操作。
+ */
+axios.interceptors.response.use(
+  res => res
+, err => {
+  // ※ 規定主機端 400 BadRequest 一律送回文字格式錯誤訊息。故可以從 AxiosError → Error 以簡化錯誤操作。
+  if (err.response?.status === 400)
+    return Promise.reject(new Error(err.response?.data as string, { cause: err }));
+  else
+    return Promise.reject(err);
+});
+
+//-----------------------------------------------------------------------------
 /**
  * 自訂 Theme。之後可使用 useColorScheme() 指令切換 theme mode。* 
  */

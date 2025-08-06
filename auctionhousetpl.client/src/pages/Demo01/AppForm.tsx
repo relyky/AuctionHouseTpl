@@ -4,6 +4,8 @@ import { Button, Container, Divider, LinearProgress, Typography } from '@mui/mat
 import { counterAtom } from '../../atoms/metaAtom';
 import { delayPromise } from '../../tools/utils';
 import TableWidget from './TableWidget';
+import axios from 'axios';
+import Swal from 'sweetalert2';
 
 export default function Demo01_AppForm() {
   const counterValue = useAtomValue(counterAtom)
@@ -11,7 +13,7 @@ export default function Demo01_AppForm() {
   const [f_loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
-    populateWeatherData();
+    qryDataList();
   }, []);
 
   return (
@@ -21,24 +23,25 @@ export default function Demo01_AppForm() {
       <Divider />
 
       <Typography variant='h3'>Weather forecast</Typography>
-      <Button onClick={populateWeatherData} disabled={f_loading}>刷新天氣預報</Button>
+      <Button onClick={qryDataList} disabled={f_loading}>刷新天氣預報</Button>
       {f_loading && <LinearProgress color='info' />}
 
       <TableWidget forecasts={forecasts} />
     </Container>
   );
 
-  async function populateWeatherData() {
+  async function qryDataList() {
     try {
       setLoading(true)
-
-      const response = await fetch('api/weatherforecast');
+      const response = await axios.post<IForecast[]>('/api/WeatherForecast/QryDataList')
       await delayPromise(800);
-
-      if (response.ok) {
-        const data = await response.json();
-        setForecasts(data);
-      }
+      setForecasts(response.data);
+    }
+    catch (err) {
+      if (err instanceof Error)
+        Swal.fire('出現錯誤', err.message, 'error')
+      else
+        throw err;
     }
     finally {
       setLoading(false)
