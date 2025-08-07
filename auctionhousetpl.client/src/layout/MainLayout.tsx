@@ -27,6 +27,12 @@ export default function MainLayout() {
         <NavLink to="/bidder">
           競標人
         </NavLink>
+        <NavLink to="/auction">
+          拍賣官
+        </NavLink>
+        <NavLink to="/broadcast">
+          拍賣廣播
+        </NavLink>
       </nav>
 
       <ModeSwitcher />

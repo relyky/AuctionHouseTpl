@@ -4,7 +4,7 @@ export default function AUC2020_AppForm() {
 
   return (
     <div>
-      <h1>AUC2020_AppForm</h1>
+      <h1>AUC2020 拍賣品註冊</h1>
     </div>
   )
 }

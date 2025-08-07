@@ -1,13 +1,18 @@
 import type { FC } from 'react'
 import { Outlet, NavLink, useNavigation } from "react-router";
 
-export default function MainLayout() {
+const navStyle = {
+  display: 'flex',
+  gap: 8,
+};
+
+export default function BidderLayout() {
   const navigation = useNavigation();
   const isNavigating = Boolean(navigation.location);
 
   return (
     <div>
-      <nav>
+      <nav style={navStyle}>
         <NavLink to="/">
           首頁
         </NavLink>
@@ -17,8 +22,8 @@ export default function MainLayout() {
         <NavLink to="/bidder/auc1020">
           AUC1020
         </NavLink>
-        <NavLink to="/bidder/auc1040">
-          AUC1040
+        <NavLink to="/bidder/auc1030">
+          AUC1030
         </NavLink>
       </nav>
       <main>

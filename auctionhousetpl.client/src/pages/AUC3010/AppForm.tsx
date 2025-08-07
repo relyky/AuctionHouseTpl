@@ -1,13 +1,13 @@
 import Swal from "sweetalert2";
 
 /**
- * ©ç½æª¬ºAÁ`Äı
+ * æ‹è³£ç‹€æ…‹ç¸½è¦½
  */
 export default function AUC3010_AppForm() {
 
   return (
     <div>
-      <h1>AUC3010 ©ç½æª¬ºAÁ`Äı</h1>
+      <h1>AUC3010 æ‹è³£ç‹€æ…‹å»£æ’­</h1>
     </div>
   )
 }

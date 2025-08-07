@@ -1,13 +1,13 @@
 import Swal from "sweetalert2";
 
 /**
- * 拍品展覽
+ * 競標人得標清冊
  */
-export default function AUC1030_AppForm() {
+export default function AUC1040_AppForm() {
 
   return (
     <div>
-      <h1>AUC1030 拍品展覽</h1>
+      <h1>AUC1040 得標清冊</h1>
     </div>
   )
 }
