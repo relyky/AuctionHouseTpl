@@ -6,7 +6,7 @@ import { CssBaseline } from "@mui/material";
 import { zhTW } from '@mui/material/locale'
 import AppRouter from "./AppRouter";
 import axios from 'axios'
-
+import { ToastContainer } from 'react-toastify';
 
 //-----------------------------------------------------------------------------
 
@@ -47,6 +47,7 @@ export default function App() {
     <ThemeProvider theme={customTheme} >
       <CssBaseline />
       <AppRouter />
+      <ToastContainer />
     </ThemeProvider>
   )
 }

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { Button, Container, Divider, LinearProgress, Typography } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { counterAtom } from '../../atoms/metaAtom';
 import { delayPromise } from '../../tools/utils';
-import TableWidget from './TableWidget';
+import { toast } from 'react-toastify';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import TableWidget from './TableWidget';
 // Material-UI icons
-import StreamIcon from '@mui/icons-material/DownloadingRounded';
+import StartIcon from '@mui/icons-material/NotStarted';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 export default function Demo01_AppForm() {
   const counterValue = useAtomValue(counterAtom)
@@ -20,8 +23,8 @@ export default function Demo01_AppForm() {
   const abortRef = useRef<AbortController>(null)
 
   useEffect(() => {
-    if (!abortRef.current)
-      qryDataStream();
+    //if (!abortRef.current)
+    //  qryDataStream();
 
     return () => {
       if (abortRef.current) {
@@ -42,9 +45,11 @@ export default function Demo01_AppForm() {
 
       <Button onClick={qryDataList} disabled={f_loading}>刷新天氣預報</Button>
 
-      <Button onClick={toggleDataStream} startIcon={f_streaming ? <StreamIcon /> : null}>啟動天氣預報串流</Button>
+      <Button onClick={toggleDataStream} disabled={f_loading}
+        startIcon={f_streaming ? <SpinningIcon /> : <StartIcon />}>
+        {f_streaming ? '停止天氣預報串流' : '啟動天氣預報串流'}         
+      </Button>      
 
-      {f_streaming && <LinearProgress color='warning' />}
       {f_loading && <LinearProgress color='info' />}
       <TableWidget forecasts={forecasts} />
     </Container>
@@ -87,7 +92,13 @@ export default function Demo01_AppForm() {
         if (done) break;
 
         const chunk = decoder.decode(value);
-        console.log('Received chunk:', chunk);
+        console.log('Received.chunk', chunk);
+        //toast(`come on!`)
+
+        // chunk 解析 => IForecast
+        const json = chunk.slice(1); // 解析出單元 JSON 字串。
+        const forecast: IForecast = JSON.parse(json); 
+        toast(`${forecast.date} ${forecast.temperatureC}°C  ${forecast.temperatureF}°F ${forecast.summary}`)
       }
     }
     catch (err) {
@@ -112,3 +123,15 @@ export default function Demo01_AppForm() {
     }
   }
 }
+
+//-----------------------------------------------------------------------------
+const SpinningIcon = styled(RefreshIcon)({
+  animation: 'spin 1s linear infinite',
+  '@keyframes spin': {
+    '0%': { transform: 'rotate(0deg)' },
+    '100%': { transform: 'rotate(360deg)' },
+  },
+});
+
+// 使用方式
+// <SpinningIcon fontSize="large" color="primary" />

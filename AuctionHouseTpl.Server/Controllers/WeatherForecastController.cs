@@ -45,8 +45,14 @@ namespace AuctionHouseTpl.Server.Controllers
       while (!ControllerContext.HttpContext.RequestAborted.IsCancellationRequested)
       {
         //# 模擬隨機狀況。如：後端資料還未進新的訊息不用回應。
-        int nonce = Random.Shared.Next(3);
-        if (nonce > 1) continue;
+        int nonce = Random.Shared.Next(6);
+        if (nonce < 2)
+        {
+          //# 間隔些許時差以免系統過載
+          await Task.Delay(1300);
+          // next round
+          continue;
+        }
 
         //# GO
         var info = new WeatherForecast
