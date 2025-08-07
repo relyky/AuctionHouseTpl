@@ -41,9 +41,14 @@ namespace AuctionHouseTpl.Server.Controllers
     public async IAsyncEnumerable<WeatherForecast> QryDataStream()
     {
       _logger.LogInformation("QryDataStream BEGIN at {Time:HH:mm:ss.fff}", DateTime.Now);
+      DateTime startTime = DateTime.Now;
 
       while (!ControllerContext.HttpContext.RequestAborted.IsCancellationRequested)
       {
+        //# 超過一分鐘就結束串流。
+        if (DateTime.Now - startTime > TimeSpan.FromMinutes(1))
+          break; // 正常結束
+
         //# 模擬隨機狀況。如：後端資料還未進新的訊息不用回應。
         int nonce = Random.Shared.Next(6);
         if (nonce < 2)
@@ -73,7 +78,10 @@ namespace AuctionHouseTpl.Server.Controllers
         await Task.Delay(1300);
       }
 
+      //# 結束時，記得回應結束訊號。
+      await HttpContext.Response.Body.FlushAsync();
       _logger.LogInformation("QryDataStream END at {Time:HH:mm:ss.fff}", DateTime.Now);
+      yield break; // 結束串流
     }
 
   }
