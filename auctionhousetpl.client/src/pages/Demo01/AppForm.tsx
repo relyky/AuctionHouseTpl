@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { Button, Container, Divider, LinearProgress, Typography } from '@mui/material';
 import { counterAtom } from '../../atoms/metaAtom';
@@ -6,14 +6,30 @@ import { delayPromise } from '../../tools/utils';
 import TableWidget from './TableWidget';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+// Material-UI icons
+import StreamIcon from '@mui/icons-material/DownloadingRounded';
 
 export default function Demo01_AppForm() {
   const counterValue = useAtomValue(counterAtom)
   const [forecasts, setForecasts] = useState<IForecast[]>([]);
   const [f_loading, setLoading] = useState<boolean>(false);
+  const [f_streaming, setStreaming] = useState<boolean>(false);
+
+  /// 中斷請求控制器，用於取消正在進行的請求。
+  /// ref→(https://developer.mozilla.org/zh-TW/docs/Web/API/AbortController)
+  const abortRef = useRef<AbortController>(null)
 
   useEffect(() => {
-    qryDataList();
+    if (!abortRef.current)
+      qryDataStream();
+
+    return () => {
+      if (abortRef.current) {
+        abortRef.current.abort(); // 中止串流
+        console.log("Download aborted in useEffect-return.");
+        abortRef.current = null;
+      }
+    }
   }, []);
 
   return (
@@ -23,9 +39,13 @@ export default function Demo01_AppForm() {
       <Divider />
 
       <Typography variant='h3'>Weather forecast</Typography>
-      <Button onClick={qryDataList} disabled={f_loading}>刷新天氣預報</Button>
-      {f_loading && <LinearProgress color='info' />}
 
+      <Button onClick={qryDataList} disabled={f_loading}>刷新天氣預報</Button>
+
+      <Button onClick={toggleDataStream} startIcon={f_streaming ? <StreamIcon /> : null}>啟動天氣預報串流</Button>
+
+      {f_streaming && <LinearProgress color='warning' />}
+      {f_loading && <LinearProgress color='info' />}
       <TableWidget forecasts={forecasts} />
     </Container>
   );
@@ -45,6 +65,50 @@ export default function Demo01_AppForm() {
     }
     finally {
       setLoading(false)
+    }
+  }
+
+  async function qryDataStream() {
+    setLoading(true);
+    abortRef.current = new AbortController();
+    const response = await fetch('/api/WeatherForecast/QryDataStream', {
+      method: 'POST',
+      signal: abortRef.current.signal,
+    });
+
+    setLoading(false);
+    setStreaming(true);
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        console.log('Received chunk:', chunk);
+      }
+    }
+    catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        console.log('✅ Stream aborted by user');
+      } else {
+        throw err;
+      }
+    }
+
+    //
+    setStreaming(false);
+  }
+
+  async function toggleDataStream() {
+    if (f_streaming && abortRef.current) {
+      abortRef.current.abort(); // 中止串流
+      console.log("Download aborted");
+      abortRef.current = null;
+    } else {
+      qryDataStream(); // 啟動串流
     }
   }
 }

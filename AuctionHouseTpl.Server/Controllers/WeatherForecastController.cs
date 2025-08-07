@@ -30,5 +30,45 @@ namespace AuctionHouseTpl.Server.Controllers
 
       return Ok(dataList);
     }
+
+    /// <summary>
+    /// 注意１：串流回應不要包裝成 Task。也不要用 ActionResult<T> 回應。
+    /// 注意２：也需搭配 yield return 語法。
+    /// 設定 ResponseCache 禁用快取（避免前端快取干擾串流）。
+    /// </summary>
+    [HttpPost("[action]")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async IAsyncEnumerable<WeatherForecast> QryDataStream()
+    {
+      _logger.LogInformation("QryDataStream BEGIN at {Time:HH:mm:ss.fff}", DateTime.Now);
+
+      while (!ControllerContext.HttpContext.RequestAborted.IsCancellationRequested)
+      {
+        //# 模擬隨機狀況。如：後端資料還未進新的訊息不用回應。
+        int nonce = Random.Shared.Next(3);
+        if (nonce > 1) continue;
+
+        //# GO
+        var info = new WeatherForecast
+        {
+          Date = DateOnly.FromDateTime(DateTime.Now.AddDays(nonce)),
+          TemperatureC = Random.Shared.Next(-20, 55),
+          Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+        };
+
+        //# 使用 yield return 先 FlushAsync()（可加速資料送出）
+        await HttpContext.Response.Body.FlushAsync();
+
+        yield return info;
+
+        _logger.LogInformation("QryDataStream yield return at {Time:HH:mm:ss.fff}", DateTime.Now);
+
+        //# 間隔些許時差以免系統過載
+        await Task.Delay(1300);
+      }
+
+      _logger.LogInformation("QryDataStream END at {Time:HH:mm:ss.fff}", DateTime.Now);
+    }
+
   }
 }
