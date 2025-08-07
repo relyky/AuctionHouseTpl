@@ -1,4 +1,4 @@
-import { Container, MenuItem, Select, } from '@mui/material';
+import { Box, CircularProgress, Container, MenuItem, Select, } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import type { FC } from 'react'
 import { Outlet, NavLink, useNavigation } from "react-router";
@@ -47,9 +47,9 @@ export default function MainLayout() {
 
 //=============================================================================
 const GlobalSpinner: FC = () => (
-  <p style={{ fontSize: '3em', textAlign: 'center' }}>
-    載入畫面中...
-  </p>
+  <Box sx={{ textAlign: 'center', my: '3rem' }}>
+    <CircularProgress color='info' size="5rem" />
+  </Box>
 )
 
 //=============================================================================

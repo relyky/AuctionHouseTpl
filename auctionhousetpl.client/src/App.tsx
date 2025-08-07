@@ -36,6 +36,10 @@ const customTheme = createTheme(
     palette: {
       primary: { main: '#BF4690' },
       secondary: { main: '#CA87B0' },
+      background: {
+        paper: '#fafafa',
+        default: '#fff'
+      },
       mode: 'light',
     },
   },

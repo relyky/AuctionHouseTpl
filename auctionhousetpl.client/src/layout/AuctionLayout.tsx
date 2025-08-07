@@ -1,3 +1,4 @@
+import { Box, CircularProgress } from '@mui/material';
 import type { FC } from 'react'
 import { Outlet, NavLink, useNavigation } from "react-router";
 
@@ -39,7 +40,7 @@ export default function AuctionLayout() {
 
 //=============================================================================
 const GlobalSpinner: FC = () => (
-  <p style={{ fontSize: '3em', textAlign: 'center' }}>
-    載入畫面中...
-  </p>
+  <Box sx={{ textAlign: 'center', my: '3rem' }}>
+    <CircularProgress color='info' size="5rem" />
+  </Box>
 )
