@@ -14,3 +14,26 @@ interface IBidder {
 }
 
 type IAccountState = IBidder
+
+/**
+ * 拍品資訊 profile
+ */
+interface ILotProfile {
+  lotNum: string
+  lotTitle: string
+}
+
+/**
+ * 拍品資訊
+ */
+interface ILot {
+  lotNum: string
+  lotTitle: string
+  lotDesc: string
+  catalog: string
+  highEstimate: number
+  lowEstimate: number
+  reservePrice: number
+  startPrice: number
+  status: string
+}

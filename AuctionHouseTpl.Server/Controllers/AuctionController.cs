@@ -18,7 +18,7 @@ public class AuctionController(
   ) : ControllerBase
 {
   [HttpPost("[action]")]
-  public ActionResult<IEnumerable<Lot>> QryLotProfileList()
+  public ActionResult<IEnumerable<LotProfile>> QryLotProfileList()
   {
     var profileList = _dbctx.Database.SqlQuery<LotProfile>($"SELECT [LotNum],[LotTitle] FROM [Lot] WHERE [Status]='Checked' ");
     return Ok(profileList);
