@@ -20,8 +20,8 @@ const initialState: IAccountState = {
 //# ref→[Jotai - useAtomCallback](https://jotai.org/docs/utilities/callback#useatomcallback)
 
 //※ accountAtom 不公開
-const storage = createJSONStorage(() => localStorage)
-const accountAtom = atomWithStorage(ACCOUNT_KEY, initialState, storage)
+const storage = createJSONStorage<IAccountState>(() => localStorage)
+const accountAtom = atomWithStorage<IAccountState>(ACCOUNT_KEY, initialState, storage)
 accountAtom.debugLabel = 'accountAtom'
 
 ///useAtomCallback<Result, Args extends unknown[]>(
