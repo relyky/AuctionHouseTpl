@@ -17,10 +17,10 @@ const drawerWidth = 240;
 //const navItems = ['Home', 'About', 'Contact'];
 const navItems = [
   { label: '首頁', url: '/' },
-  { label: 'AUC2010', url: '/auction/auc2010' },
-  { label: 'AUC2020', url: '/auction/auc2020' },
-  { label: 'AUC2030', url: '/auction/auc2030' },
-  { label: 'AUC2040', url: '/auction/auc2040' },
+  { label: '拍賣面板', url: '/auction/auc2010' },
+  { label: '拍賣品註冊', url: '/auction/auc2020' },
+  { label: '落槌清冊', url: '/auction/auc2030' },
+  { label: '拍賣結算', url: '/auction/auc2040' },
 ]
 
 export default function AuctionLayout(props: Props) {
