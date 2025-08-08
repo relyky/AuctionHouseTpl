@@ -39,7 +39,7 @@ public partial class AuctionDbContext : DbContext
                 .HasComment("競標人編號: 臨時編號");
             entity.Property(e => e.BidderName).HasComment("競標人名稱");
             entity.Property(e => e.EmailAddr).HasComment("電子信箱: 可用於註冊時驗證與寄送競拍資訊。");
-            entity.Property(e => e.Enalbe)
+            entity.Property(e => e.Enable)
                 .IsFixedLength()
                 .HasComment("啟用:Y/N");
             entity.Property(e => e.PhoneNum).HasComment("手機號碼: 可用於簡易識別。");

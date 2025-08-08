@@ -1,6 +1,6 @@
-namespace AuctionHouseTpl.Server.Models;
+namespace AuctionHouseTpl.Server.DTO;
 
-public class WeatherForecast
+public record WeatherForecast
 {
   public DateOnly Date { get; set; }
 

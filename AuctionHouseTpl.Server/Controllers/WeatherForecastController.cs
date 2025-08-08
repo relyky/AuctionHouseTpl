@@ -1,4 +1,4 @@
-using AuctionHouseTpl.Server.Models;
+using AuctionHouseTpl.Server.DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuctionHouseTpl.Server.Controllers
