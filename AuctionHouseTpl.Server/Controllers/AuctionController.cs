@@ -1,0 +1,38 @@
+﻿using AuctionHouseTpl.Server.Data;
+using AuctionHouseTpl.Server.DTO;
+using AuctionHouseTpl.Server.Schema;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace AuctionHouseTpl.Server.Controllers;
+
+/// <summary>
+/// 拍賣官Biz
+/// </summary>
+[Route("api/[controller]")]
+[ApiController]
+public class AuctionController(
+  ILogger<BidderController> _logger,
+  AuctionDbContext _dbctx
+  ) : ControllerBase
+{
+  [HttpPost("[action]")]
+  public ActionResult<IEnumerable<Lot>> QryLotProfileList()
+  {
+    var profileList = _dbctx.Database.SqlQuery<LotProfile>($"SELECT [LotNum],[LotTitle] FROM [Lot] WHERE [Status]='Checked' ");
+    return Ok(profileList);
+  }
+
+  [HttpPost("[action]/{id}")]
+  public ActionResult<Bidder> GetLot(string id)
+  {
+    var lot = _dbctx.Lots.Find(id);
+    if (lot == null)
+    {
+      //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+      return BadRequest("查無資料。");
+    }
+    return Ok(lot);
+  }
+}
