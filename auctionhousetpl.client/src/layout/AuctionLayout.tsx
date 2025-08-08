@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FC } from 'react';
 import { AppBar, Box, Divider, Drawer, IconButton, List, ListItem, ListItemButton, ListItemText, Toolbar, Typography, Button, CircularProgress } from '@mui/material';
-import { Outlet, NavLink, useNavigation } from "react-router";
+import { Outlet, Link, useNavigation } from "react-router";
 import MenuIcon from '@mui/icons-material/Menu';
 
 interface Props {
@@ -42,7 +42,7 @@ export default function AuctionLayout(props: Props) {
       <List>
         {navItems.map((item,index) => (
           <ListItem key={index} disablePadding>
-            <ListItemButton href={item.url} sx={{ textAlign: 'center' }}>
+            <ListItemButton component={Link} to={item.url} sx={{ textAlign: 'center' }}>
               <ListItemText primary={item.label} />
             </ListItemButton>
           </ListItem>
@@ -75,7 +75,7 @@ export default function AuctionLayout(props: Props) {
           </Typography>
           <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
             {navItems.map((item, index) => (
-              <Button key={index} href={item.url} sx={{ color: '#fff' }}>
+              <Button key={index} component={Link} to={item.url} sx={{ color: '#fff' }}>
                 {item.label}
               </Button>
             ))}
