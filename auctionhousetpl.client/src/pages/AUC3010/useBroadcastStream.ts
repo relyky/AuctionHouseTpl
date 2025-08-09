@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export default function useBroadcastStream(notifier: (info: object) => void)
+export default function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   : [f_starting: boolean, f_streaming: boolean] {
   const [f_streaming, setStreaming] = useState<boolean>(false);
   const [f_starting, setStarting] = useState<boolean>(false);
@@ -41,7 +41,7 @@ export default function useBroadcastStream(notifier: (info: object) => void)
 
         // chunk 解析 => IForecast
         const json = chunk.slice(1); // 解析出單元 JSON 字串。
-        const info: object = JSON.parse(json);
+        const info: ILiveAuctionStatus = JSON.parse(json);
         notifier(info); // 通知外部處理資料
       }
     }

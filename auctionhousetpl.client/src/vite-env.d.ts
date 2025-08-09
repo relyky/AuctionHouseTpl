@@ -37,3 +37,11 @@ interface ILot {
   startPrice: number
   status: string
 }
+
+interface ILiveAuctionStatus {
+  curLotNnm: string
+  curBidPrice: number
+  bidIncrement: number 
+  thisBidOpenTime?: string
+  thisBidCloseTime?: string
+}
