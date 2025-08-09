@@ -1,8 +1,10 @@
 using AuctionHouseTpl.Server.Data;
+using AuctionHouseTpl.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddSingleton<LiveAuctionStatusService>();
 builder.Services.AddDbContext<AuctionDbContext>();
 
 builder.Services.AddControllers();

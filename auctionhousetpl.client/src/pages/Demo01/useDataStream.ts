@@ -70,7 +70,7 @@ export default function useDataStream(notifier: (info: IForecast) => void)
 
   useEffect(() => {
     //if (!abortRef.current)
-    //  qryDataStream();
+    //  startDataStream();
 
     return () => {
       if (abortRef.current) {

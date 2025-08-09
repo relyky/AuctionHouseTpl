@@ -1,6 +1,7 @@
 ﻿using AuctionHouseTpl.Server.Data;
 using AuctionHouseTpl.Server.DTO;
 using AuctionHouseTpl.Server.Schema;
+using AuctionHouseTpl.Server.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,8 @@ namespace AuctionHouseTpl.Server.Controllers;
 [ApiController]
 public class AuctionController(
   ILogger<BidderController> _logger,
-  AuctionDbContext _dbctx
+  AuctionDbContext _dbctx,
+  LiveAuctionStatusService _liveSvc
   ) : ControllerBase
 {
   [HttpPost("[action]")]
@@ -34,5 +36,12 @@ public class AuctionController(
       return BadRequest("查無資料。");
     }
     return Ok(lot);
+  }
+
+  [HttpPost("[action]/{id}")]
+  public ActionResult SelectLotForBidding(string id)
+  {
+    _liveSvc.SelectLotForBidding(id);
+    return Ok();
   }
 }
