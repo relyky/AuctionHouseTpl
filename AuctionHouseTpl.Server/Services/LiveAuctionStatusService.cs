@@ -12,6 +12,11 @@ namespace AuctionHouseTpl.Server.Services;
 public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
 {
   /// <summary>
+  /// 資源：Rowversion 累進種子。
+  /// </summary>
+  static uint _rowversionCounter = 0;
+
+  /// <summary>
   /// 資源：鎖定物件。
   /// </summary>
   readonly object _lock = new();
@@ -46,8 +51,10 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     lock (_lock)
     {
       //... 應該加入鎖定機制...未實作。
-      
-      _status = new LiveAuctionStatus { CurLotNnm = lotNnm };
+      _status = new LiveAuctionStatus { 
+        CurLotNnm = lotNnm,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
     }
   }
 }
@@ -58,27 +65,33 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
 public record LiveAuctionStatus
 {
   /// <summary>
+  /// 內部控版次。用來判斷資料是否已更新。
+  /// ※因為本身不不支援 rowversion，故需手動更新版次。
+  /// </summary>
+  public uint Rowversion { get; init; }
+
+  /// <summary>
   /// 現在拍賣中的拍品編號
   /// </summary>
-  public required string CurLotNnm { get; set; }
+  public required string CurLotNnm { get; init; }
 
   /// <summary>
   /// 現在拍賣金額
   /// </summary>
-  public decimal CurBidPrice { get; set; }
+  public decimal CurBidPrice { get; init; }
 
   /// <summary>
   /// 出價增額/一刀金額
   /// </summary>
-  public decimal BidIncrement { get; set; }
+  public decimal BidIncrement { get; init; }
 
   /// <summary>
   /// 這輪出價開始時間:自動
   /// </summary>
-  public DateTime? ThisBidOpenTime { get; set; } = null;
+  public DateTime? ThisBidOpenTime { get; init; } = null;
 
   /// <summary>
   /// 這輪出價關閉時間:自動
   /// </summary>
-  public DateTime? ThisBidCloseTime { get; set; } = null;
+  public DateTime? ThisBidCloseTime { get; init; } = null;
 }

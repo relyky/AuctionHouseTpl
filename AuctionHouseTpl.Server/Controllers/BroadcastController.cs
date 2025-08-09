@@ -27,13 +27,20 @@ public class BroadcastController(
   [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
   public async IAsyncEnumerable<LiveAuctionStatus> RequestLiveAuctionStream()
   {
+    uint lastRowversion = 0; // 上次回應版次
+
     while (!ControllerContext.HttpContext.RequestAborted.IsCancellationRequested)
     {
-      yield return _liveSvc.LiveStatus; // 回傳目前狀態
+      // 狀態有變更時才回傳。
+      if (_liveSvc.LiveStatus.Rowversion != lastRowversion)
+      {
+        yield return _liveSvc.LiveStatus; // 回傳目前狀態
 
-      _logger.LogInformation("RequestLiveAuctionStream yield return at {Time:HH:mm:ss.fff}", DateTime.Now);
+        lastRowversion = _liveSvc.LiveStatus.Rowversion; // 更新版次
+        _logger.LogInformation("RequestLiveAuctionStream yield return at {Time:HH:mm:ss.fff}", DateTime.Now);
+      }
 
-      //await Task.Delay(211); // 稍等一段時間以免系統過載
+      //# next round
       await Task.Delay(1009); // 稍等一段時間以免系統過載
     }
 

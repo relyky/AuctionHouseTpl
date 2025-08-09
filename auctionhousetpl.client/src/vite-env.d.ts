@@ -39,6 +39,10 @@ interface ILot {
 }
 
 interface ILiveAuctionStatus {
+  /**
+   * 系統版次。這個欄位是用來判斷是否有更新
+   */
+  rowversion: number
   curLotNnm: string
   curBidPrice: number
   bidIncrement: number 
