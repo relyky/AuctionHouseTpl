@@ -26,7 +26,10 @@ export default function PickCurLotPanel() {
         value={curProfile}
         onChange={async (e, v) => {
           setCurProfile(v)
-          await axios.post(`/api/Auction/SelectLotForBidding/${v?.lotNum}`)
+          if (v) {
+            // 有選到拍品才送出去。
+            await axios.post(`/api/Auction/SelectLotForBidding/${v?.lotNum}`)
+          }
         }}
       />
 

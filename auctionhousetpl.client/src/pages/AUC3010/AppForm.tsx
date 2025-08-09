@@ -1,27 +1,32 @@
-import Swal from "sweetalert2";
-import useBroadcastStream from "./useBroadcastStream";
-import { toast } from "react-toastify";
-import { LinearProgress, Paper, Typography } from "@mui/material";
 import { useReducer, useState } from "react";
+import { Container, LinearProgress, Paper, Typography } from "@mui/material";
+import { toast } from "react-toastify";
+import CurLotWidget from "./CurLotWidget";
+import useBroadcastStream from "./useBroadcastStream";
+import Swal from "sweetalert2";
 
 /**
  * 拍賣狀態總覽
  */
 export default function AUC3010_AppForm() {
-  const [info, setInfo] = useState<object>({});
+  const [info, setInfo] = useState<ILiveAuctionStatus>();
   const [counter, tickCount] = useReducer((c) => c + 1, 0);
   const [f_starting, f_streaming] = useBroadcastStream((v) => {
     setInfo(v);
     tickCount();
   });
 
+  if (!info) return;
   return (
-    <Paper sx={{p:2}}>
+    <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h3'>AUC3010 拍賣狀態廣播 <small>({counter})</small></Typography>
       {f_starting && <LinearProgress color='warning' />}
       {f_streaming && <LinearProgress color='info' />}
 
+      <CurLotWidget lotNum={info.curLotNnm} />
+
       <pre>info: {JSON.stringify(info, null, 2)}</pre>
-    </Paper>
+    </Container>
   )
 }
+

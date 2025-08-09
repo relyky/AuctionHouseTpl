@@ -15,6 +15,7 @@ export default function AUC2010_AppForm() {
   return (
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h4'>AUC2010 拍賣面板</Typography>
+      <Box color='warning.main'>*應該加入鎖住現在拍賣中拍品機制。</Box>
       <Box display='grid' gap={1}>
         <PickCurLotPanel />
         <CurLotPannel />
