@@ -1,5 +1,5 @@
 import { useReducer, useState } from "react";
-import { Container, LinearProgress, Paper, Typography } from "@mui/material";
+import { Alert, Container, LinearProgress, Paper, Typography } from "@mui/material";
 import { toast } from "react-toastify";
 import CurLotWidget from "./CurLotWidget";
 import useBroadcastStream from "./useBroadcastStream";
@@ -16,7 +16,12 @@ export default function AUC3010_AppForm() {
     tickRefreshCount();
   });
 
-  if (!info) return;
+  if (!info) {
+    return <Alert severity='warning' sx={{ mx: 3, my: 6 }}>
+      拍賣官未選取拍品。
+    </Alert>
+  }
+
   return (
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h3'>AUC3010 拍賣狀態廣播 <small>({refreshCounter})</small></Typography>
