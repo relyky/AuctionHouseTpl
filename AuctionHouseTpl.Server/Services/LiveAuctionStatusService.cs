@@ -27,7 +27,8 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     CurBidPrice = 0,
     BidIncrement = 0,
     ThisBidOpenTime = null,
-    ThisBidCloseTime = null
+    ThisBidCloseTime = null,
+    IsLocked = false,
   };
 
   /// <summary>
@@ -50,9 +51,26 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   {
     lock (_lock)
     {
-      //... 應該加入鎖定機制...未實作。
+      if (_status?.IsLocked ?? false) return;
+
       _status = new LiveAuctionStatus { 
         CurLotNo = lotNo,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+    }
+  }
+
+  /// <summary>
+  /// 鎖住拍品才可開始競標。
+  /// </summary>
+  public void LockLotForBidding()
+  {
+    lock(_lock)
+    {
+      if (_status is null) return;
+      _status = _status with 
+      {
+        IsLocked = true,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
     }
@@ -94,4 +112,9 @@ public record LiveAuctionStatus
   /// 這輪出價關閉時間:自動
   /// </summary>
   public DateTime? ThisBidCloseTime { get; init; } = null;
+
+  /// <summary>
+  /// 已鎖住
+  /// </summary>
+  public Boolean IsLocked { get; init; } = false;
 }

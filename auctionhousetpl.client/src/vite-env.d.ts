@@ -48,4 +48,5 @@ interface ILiveAuctionStatus {
   bidIncrement: number 
   thisBidOpenTime?: string
   thisBidCloseTime?: string
+  isLocked: boolean
 }

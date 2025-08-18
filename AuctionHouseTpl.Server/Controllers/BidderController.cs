@@ -1,5 +1,6 @@
 ﻿using AuctionHouseTpl.Server.Data;
 using AuctionHouseTpl.Server.Schema;
+using AuctionHouseTpl.Server.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuctionHouseTpl.Server.Controllers;
@@ -11,6 +12,7 @@ namespace AuctionHouseTpl.Server.Controllers;
 [Route("api/[controller]")]
 public class BidderController(
   ILogger<BidderController> _logger,
+  LiveAuctionStatusService _liveSvc,
   AuctionDbContext _dbctx
   ) : ControllerBase
 {
@@ -24,5 +26,11 @@ public class BidderController(
       return BadRequest("查無資料。");
     }
     return Ok(bidder);
+  }
+
+  [HttpPost("[action]")]
+  public ActionResult<LiveAuctionStatus> GetLiveAuctionStatus()
+  {
+    return _liveSvc.LiveStatus;
   }
 }

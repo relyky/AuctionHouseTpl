@@ -44,4 +44,11 @@ public class AuctionController(
     _liveSvc.SelectLotForBidding(id);
     return Ok();
   }
+
+  [HttpPost("[action]")]
+  public ActionResult LockLotForBidding()
+  {
+    _liveSvc.LockLotForBidding();
+    return Ok();
+  }
 }

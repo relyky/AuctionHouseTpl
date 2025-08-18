@@ -41,7 +41,8 @@ public class BroadcastController(
       }
 
       //# next round
-      await Task.Delay(1009); // 稍等一段時間以免系統過載
+      await Task.Yield();
+      //await Task.Delay(1009); // 稍等一段時間以免系統過載
     }
 
     yield break; // 正常結束串流
