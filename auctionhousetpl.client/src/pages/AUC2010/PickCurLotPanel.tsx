@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useAtom } from 'jotai'
 import { Autocomplete, Paper, Skeleton, TextField } from '@mui/material'
-import { curLotProfileAtom } from '../../atoms/liveAuctionStatusAtom'
+//import { curLotProfileAtom } from '../../atoms/liveAuctionStatusAtom'
 import useAxios from 'axios-hooks'
 import axios from 'axios'
 
-export default function PickCurLotPanel() {
-  const [curProfile, setCurProfile] = useAtom(curLotProfileAtom)
+export default function PickCurLotPanel(props: {
+  liveSt?: ILiveAuctionStatus
+}) {
+  //const [curProfile, setCurProfile] = useAtom(curLotProfileAtom)
+  const [curProfile, setCurProfile] = useState<ILotProfile | null>(null)
   const [{ data: profileList = [], loading, error }] = useAxios({
     url: '/api/Auction/QryLotProfileList',
     method: 'POST',
@@ -23,6 +26,7 @@ export default function PickCurLotPanel() {
         getOptionLabel={c => c.lotTitle}
         options={profileList}
         renderInput={(params) => <TextField {...params} label="現在拍品" placeholder='選擇當前拍品' />}
+        disabled={props.liveSt?.isLocked}
         value={curProfile}
         onChange={async (e, v) => {
           setCurProfile(v)

@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Autocomplete, Box, Card, CardContent, CardMedia, IconButton, Paper, Skeleton, Table, TableBody, TableCell, TableRow, TextField, Typography } from '@mui/material'
-import { useAtomValue } from 'jotai';
-import { curLotProfileAtom } from '../../atoms/liveAuctionStatusAtom';
-import useAxios from 'axios-hooks'
+import { Box, Card, CardContent, CardMedia, Paper, Skeleton, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
+import useAxios from 'axios-hooks';
 
-export default function CurLotPanel() {
-  const curProfile = useAtomValue(curLotProfileAtom)
+export default function CurLotPanel(props: {
+  liveSt?: ILiveAuctionStatus
+}) {
+  //const curProfile = useAtomValue(curLotProfileAtom)
 
-  if (!curProfile) {
+  if (!props.liveSt) {
     return (
       <Paper sx={{ p: 2 }}>
         <Skeleton variant="circular" width={40} height={40} />
@@ -18,7 +17,7 @@ export default function CurLotPanel() {
   }
 
   return (
-    <CurLotWidget profile={curProfile} />
+    <CurLotWidget liveSt={props.liveSt} />
   )
 }
 
@@ -27,10 +26,10 @@ export default function CurLotPanel() {
  * 現在拍品資訊
  */
 function CurLotWidget(props: {
-  profile: ILotProfile;
+  liveSt: ILiveAuctionStatus
 }) {
   const [{ data: lot, loading, error }] = useAxios<ILot>({
-    url: `/api/Auction/GetLot/${props.profile.lotNo}`,
+    url: `/api/Auction/GetLot/${props.liveSt.curLotNo}`,
     method: 'POST',
   });
 

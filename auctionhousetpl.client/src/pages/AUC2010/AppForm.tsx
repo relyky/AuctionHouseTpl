@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { Box, Container, Grid, Typography } from "@mui/material";
+import { Box, Container, Grid, LinearProgress, Typography } from "@mui/material";
+import { useBroadcastStream } from "../../hooks/useBroadcastStream";
 import Swal from "sweetalert2";
 import PickCurLotPanel from "./PickCurLotPanel";
+import LockCurLotPanel from "./LockCurLotPanel";
+import CurLotWidget from "../AUC3010/CurLotWidget";
 import CurLotPannel from "./CurLotPannel";
+import StreamIcon from '@mui/icons-material/RunCircle';
 
 /**
  * 拍賣面板
@@ -11,15 +15,24 @@ import CurLotPannel from "./CurLotPannel";
  *  2) panel 用 atom 交換訊息。 widgets 不用 atom。
  */
 export default function AUC2010_AppForm() {
+  const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
+  const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
 
   return (
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
-      <Typography variant='h4'>AUC2010 拍賣面板</Typography>
-      <Box color='warning.main'>*應該加入鎖住現在拍賣中拍品機制。</Box>
+      <Typography variant='h4'>
+        <span>AUC2010 拍賣面板</span>
+        <StreamIcon color={f_streaming ? 'primary' : 'disabled'} />
+      </Typography>
+      {f_starting && <LinearProgress color='warning' />}
+
       <Box display='grid' gap={1}>
-        <PickCurLotPanel />
-        <CurLotPannel />
+        <PickCurLotPanel liveSt={liveSt} />
+        <CurLotPannel liveSt={liveSt} />
+        <LockCurLotPanel liveSt={liveSt} />
       </Box>
+
+      <pre>liveStatus:{JSON.stringify(liveSt, null, '  ')}</pre>
     </Container>
 
   )

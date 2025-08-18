@@ -41,7 +41,8 @@ public class BroadcastController(
       }
 
       //# next round
-      await Task.Yield();
+      //await Task.Yield();
+      await Task.Delay(103); // 稍等一段時間以免系統過載
       //await Task.Delay(1009); // 稍等一段時間以免系統過載
     }
 

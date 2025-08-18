@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export default function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
+export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   : [f_starting: boolean, f_streaming: boolean] {
   const [f_streaming, setStreaming] = useState<boolean>(false);
   const [f_starting, setStarting] = useState<boolean>(false);
