@@ -23,7 +23,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
 
   readonly LiveAuctionStatus _empty = new()
   {
-    CurLotNnm = string.Empty,
+    CurLotNo = string.Empty,
     CurBidPrice = 0,
     BidIncrement = 0,
     ThisBidOpenTime = null,
@@ -46,13 +46,13 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// <summary>
   /// 選取拍品以開始競價。
   /// </summary>
-  public void SelectLotForBidding(string lotNnm)
+  public void SelectLotForBidding(string lotNo)
   {
     lock (_lock)
     {
       //... 應該加入鎖定機制...未實作。
       _status = new LiveAuctionStatus { 
-        CurLotNnm = lotNnm,
+        CurLotNo = lotNo,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
     }
@@ -73,7 +73,7 @@ public record LiveAuctionStatus
   /// <summary>
   /// 現在拍賣中的拍品編號
   /// </summary>
-  public required string CurLotNnm { get; init; }
+  public required string CurLotNo { get; init; }
 
   /// <summary>
   /// 現在拍賣金額

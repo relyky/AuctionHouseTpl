@@ -6,7 +6,7 @@ interface ILabelCode {
 }
 
 interface IBidder {
-  bidderNum: string
+  bidderNo: string
   bidderName: string
   emailAddr: string
   phoneNum: string
@@ -19,7 +19,7 @@ type IAccountState = IBidder
  * 拍品資訊 profile
  */
 interface ILotProfile {
-  lotNum: string
+  lotNo: string
   lotTitle: string
 }
 
@@ -27,7 +27,7 @@ interface ILotProfile {
  * 拍品資訊
  */
 interface ILot {
-  lotNum: string
+  lotNo: string
   lotTitle: string
   lotDesc: string
   catalog: string
@@ -43,7 +43,7 @@ interface ILiveAuctionStatus {
    * 系統版次。這個欄位是用來判斷是否有更新
    */
   rowversion: number
-  curLotNnm: string
+  curLotNo: string
   curBidPrice: number
   bidIncrement: number 
   thisBidOpenTime?: string

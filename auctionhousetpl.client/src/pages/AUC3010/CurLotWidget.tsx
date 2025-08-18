@@ -5,10 +5,10 @@ import useAxios from 'axios-hooks';
  * 現在拍品資訊
  */
 export default function CurLotWidget(props: {
-  lotNum: string;
+  lotNo: string;
 }) {
   const [{ data: lot, loading, error }] = useAxios<ILot>({
-    url: `/api/Auction/GetLot/${props.lotNum}`,
+    url: `/api/Auction/GetLot/${props.lotNo}`,
     method: 'POST',
   });
 
@@ -17,7 +17,7 @@ export default function CurLotWidget(props: {
       <Box sx={{ display: 'flex', flexDirection: 'column' }}>
         <CardContent sx={{ flex: '1 0 auto' }}>
           <Typography variant="h5">
-            {lot?.lotNum} {lot?.lotTitle}
+            {lot?.lotNo} {lot?.lotTitle}
           </Typography>
           <Box typography='body2' color='text.secondary'>
             {lot?.lotDesc}

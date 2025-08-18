@@ -22,7 +22,7 @@ public class AuctionController(
   [HttpPost("[action]")]
   public ActionResult<IEnumerable<LotProfile>> QryLotProfileList()
   {
-    var profileList = _dbctx.Database.SqlQuery<LotProfile>($"SELECT [LotNum],[LotTitle] FROM [Lot] WHERE [Status]='Checked' ");
+    var profileList = _dbctx.Database.SqlQuery<LotProfile>($"SELECT [LotNo],[LotTitle] FROM [Lot] WHERE [Status]='Checked' ");
     return Ok(profileList);
   }
 

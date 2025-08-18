@@ -13,6 +13,6 @@ public record WeatherForecast
 
 public record LotProfile
 {
-  public required string LotNum { get; set; }
+  public required string LotNo { get; set; }
   public required string LotTitle { get; set; }
 }

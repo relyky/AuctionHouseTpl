@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 export default function AUC1010_AppForm() {
   const account = useAccountState()
 
-  if (account.bidderNum === 'B000') {
+  if (account.bidderNo === 'B000') {
     return <Alert severity='warning' sx={{ mx: 3, my: 6 }}>
       請先註冊。
     </Alert>

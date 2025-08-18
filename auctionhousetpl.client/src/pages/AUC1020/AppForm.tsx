@@ -32,7 +32,7 @@ export default function AUC1020_AppForm() {
       <Autocomplete
         disablePortal
         options={bidderOptions}
-        renderInput={(params) => <TextField {...params} label="BidderNum" />}
+        renderInput={(params) => <TextField {...params} label="BidderNo" />}
         value={value}
         onChange={(e,v)=> setValue(v)}
       />

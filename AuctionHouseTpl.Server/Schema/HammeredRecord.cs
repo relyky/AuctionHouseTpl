@@ -15,7 +15,7 @@ public partial class HammeredRecord
     [Key]
     [StringLength(4)]
     [Unicode(false)]
-    public string LotNum { get; set; } = null!;
+    public string LotNo { get; set; } = null!;
 
     /// <summary>
     /// 拍賣結果: Hammered.落槌; Passed.流標;
@@ -29,7 +29,7 @@ public partial class HammeredRecord
     /// </summary>
     [StringLength(4)]
     [Unicode(false)]
-    public string? WinnerNum { get; set; }
+    public string? WinnerNo { get; set; }
 
     /// <summary>
     /// 落槌成交價
@@ -50,11 +50,11 @@ public partial class HammeredRecord
     [InverseProperty("HammeredRecords")]
     public virtual BiddingEvent? BiddingSsnNavigation { get; set; }
 
-    [ForeignKey("LotNum")]
+    [ForeignKey("LotNo")]
     [InverseProperty("HammeredRecord")]
-    public virtual Lot LotNumNavigation { get; set; } = null!;
+    public virtual Lot LotNoNavigation { get; set; } = null!;
 
-    [ForeignKey("WinnerNum")]
+    [ForeignKey("WinnerNo")]
     [InverseProperty("HammeredRecords")]
-    public virtual Bidder? WinnerNumNavigation { get; set; }
+    public virtual Bidder? WinnerNoNavigation { get; set; }
 }

@@ -1,9 +1,9 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
-using Microsoft.EntityFrameworkCore;
 
 namespace AuctionHouseTpl.Server.Schema;
 
@@ -19,7 +19,7 @@ public partial class Bidder
   [Key]
   [StringLength(4)]
   [Unicode(false)]
-  public string BidderNum { get; set; } = null!;
+  public string BidderNo { get; set; } = null!;
 
   /// <summary>
   /// 競標人名稱
@@ -49,11 +49,11 @@ public partial class Bidder
 
   //[NotMapped]
   [JsonIgnore]
-  [InverseProperty("BidderNumNavigation")]
+  [InverseProperty("BidderNoNavigation")]
   public virtual ICollection<BiddingEvent> BiddingEvents { get; set; } = new List<BiddingEvent>();
 
   //[NotMapped]
   [JsonIgnore]
-  [InverseProperty("WinnerNumNavigation")]
+  [InverseProperty("WinnerNoNavigation")]
   public virtual ICollection<HammeredRecord> HammeredRecords { get; set; } = new List<HammeredRecord>();
 }

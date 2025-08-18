@@ -1,5 +1,5 @@
 import axios from "axios"
-import { atom, useAtomValue, useSetAtom } from "jotai"
+import { useAtomValue } from "jotai"
 import { atomWithStorage, createJSONStorage, useAtomCallback } from 'jotai/utils'
 import { useCallback } from "react"
 
@@ -9,7 +9,7 @@ import { useCallback } from "react"
 const ACCOUNT_KEY = 'account'
 
 const initialState: IAccountState = {
-  bidderNum: 'B000',
+  bidderNo: 'B000',
   bidderName: '來賓',
   emailAddr: '',
   phoneNum: '',

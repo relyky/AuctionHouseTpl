@@ -13,16 +13,16 @@ namespace AuctionHouseTpl.Server.Schema;
 public partial class BiddingEvent
 {
     [Key]
-    [Column("SSN")]
-    public int Ssn { get; set; }
+    [Column("BiddingSSN")]
+    public int BiddingSsn { get; set; }
 
     [StringLength(4)]
     [Unicode(false)]
-    public string LotNum { get; set; } = null!;
+    public string LotNo { get; set; } = null!;
 
     [StringLength(4)]
     [Unicode(false)]
-    public string BidderNum { get; set; } = null!;
+    public string BidderNo { get; set; } = null!;
 
     /// <summary>
     /// 出價金額
@@ -49,14 +49,14 @@ public partial class BiddingEvent
     [Column(TypeName = "datetime")]
     public DateTime BidTimestamp { get; set; }
 
-    [ForeignKey("BidderNum")]
+    [ForeignKey("BidderNo")]
     [InverseProperty("BiddingEvents")]
-    public virtual Bidder BidderNumNavigation { get; set; } = null!;
+    public virtual Bidder BidderNoNavigation { get; set; } = null!;
 
     [InverseProperty("BiddingSsnNavigation")]
     public virtual ICollection<HammeredRecord> HammeredRecords { get; set; } = new List<HammeredRecord>();
 
-    [ForeignKey("LotNum")]
+    [ForeignKey("LotNo")]
     [InverseProperty("BiddingEvents")]
-    public virtual Lot LotNumNavigation { get; set; } = null!;
+    public virtual Lot LotNoNavigation { get; set; } = null!;
 }

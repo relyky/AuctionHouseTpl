@@ -30,7 +30,7 @@ function CurLotWidget(props: {
   profile: ILotProfile;
 }) {
   const [{ data: lot, loading, error }] = useAxios<ILot>({
-    url: `/api/Auction/GetLot/${props.profile.lotNum}`,
+    url: `/api/Auction/GetLot/${props.profile.lotNo}`,
     method: 'POST',
   });
 
@@ -39,7 +39,7 @@ function CurLotWidget(props: {
       <Box sx={{ display: 'flex', flexDirection: 'column' }}>
         <CardContent sx={{ flex: '1 0 auto' }}>
           <Typography variant="h5">
-            {lot?.lotNum} {lot?.lotTitle}
+            {lot?.lotNo} {lot?.lotTitle}
           </Typography>
           <Box typography='body2' color='text.secondary'>
             {lot?.lotDesc}

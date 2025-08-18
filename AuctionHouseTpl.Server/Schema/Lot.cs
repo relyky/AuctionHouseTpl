@@ -19,10 +19,10 @@ public partial class Lot
   [Key]
   [StringLength(4)]
   [Unicode(false)]
-  public string LotNum { get; set; } = null!;
+  public string LotNo { get; set; } = null!;
 
   [StringLength(50)]
-  public string? LotTitle { get; set; }
+  public string LotTitle { get; set; } = null!;
 
   /// <summary>
   /// 拍品描述
@@ -69,11 +69,11 @@ public partial class Lot
 
   //[NotMapped]
   [JsonIgnore]
-  [InverseProperty("LotNumNavigation")]
+  [InverseProperty("LotNoNavigation")]
   public virtual ICollection<BiddingEvent> BiddingEvents { get; set; } = new List<BiddingEvent>();
 
   //[NotMapped]
   [JsonIgnore]
-  [InverseProperty("LotNumNavigation")]
+  [InverseProperty("LotNoNavigation")]
   public virtual HammeredRecord? HammeredRecord { get; set; }
 }
