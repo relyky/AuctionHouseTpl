@@ -1,6 +1,8 @@
 ﻿using AuctionHouseTpl.Server.Data;
+using AuctionHouseTpl.Server.DTO;
 using AuctionHouseTpl.Server.Schema;
 using AuctionHouseTpl.Server.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuctionHouseTpl.Server.Controllers;
@@ -33,4 +35,13 @@ public class BidderController(
   {
     return _liveSvc.LiveStatus;
   }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> SubmitBid(BidMsg bid)
+  {
+    return BadRequest($"{nameof(SubmitBid)}未實作。");
+    return Ok("SUCCESS");
+  }
+
+
 }

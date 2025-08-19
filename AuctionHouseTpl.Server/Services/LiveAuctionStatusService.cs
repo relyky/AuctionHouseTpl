@@ -1,7 +1,5 @@
-﻿using AuctionHouseTpl.Server.Schema;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore.Query.Internal;
-using System.Security.Cryptography;
+﻿using AuctionHouseTpl.Server.DTO;
+using AuctionHouseTpl.Server.Schema;
 
 namespace AuctionHouseTpl.Server.Services;
 
@@ -77,44 +75,3 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   }
 }
 
-/// <summary>
-/// 俱 DTO 特徵。 
-/// </summary>
-public record LiveAuctionStatus
-{
-  /// <summary>
-  /// 內部控版次。用來判斷資料是否已更新。
-  /// ※因為本身不不支援 rowversion，故需手動更新版次。
-  /// </summary>
-  public uint Rowversion { get; init; }
-
-  /// <summary>
-  /// 現在拍賣中的拍品編號
-  /// </summary>
-  public required string CurLotNo { get; init; }
-
-  /// <summary>
-  /// 現在拍賣金額
-  /// </summary>
-  public decimal CurBidPrice { get; init; }
-
-  /// <summary>
-  /// 出價增額/一刀金額
-  /// </summary>
-  public decimal BidIncrement { get; init; }
-
-  /// <summary>
-  /// 這輪出價開始時間:自動
-  /// </summary>
-  public DateTime? ThisBidOpenTime { get; init; } = null;
-
-  /// <summary>
-  /// 這輪出價關閉時間:自動
-  /// </summary>
-  public DateTime? ThisBidCloseTime { get; init; } = null;
-
-  /// <summary>
-  /// 已鎖住
-  /// </summary>
-  public Boolean IsLocked { get; init; } = false;
-}

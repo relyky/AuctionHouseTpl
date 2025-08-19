@@ -1,0 +1,61 @@
+﻿namespace AuctionHouseTpl.Server.DTO;
+
+/// <summary>
+/// 現場拍賣狀態資訊。
+/// </summary>
+public record LiveAuctionStatus
+{
+  /// <summary>
+  /// 內部控版次。用來判斷資料是否已更新。
+  /// ※因為本身不不支援 rowversion，故需手動更新版次。
+  /// </summary>
+  public uint Rowversion { get; init; }
+
+  /// <summary>
+  /// 現在拍賣中的拍品編號
+  /// </summary>
+  public required string CurLotNo { get; init; }
+
+  /// <summary>
+  /// 現在拍賣金額
+  /// </summary>
+  public decimal CurBidPrice { get; init; }
+
+  /// <summary>
+  /// 出價增額/一刀金額
+  /// </summary>
+  public decimal BidIncrement { get; init; }
+
+  /// <summary>
+  /// 已鎖住
+  /// </summary>
+  public Boolean IsLocked { get; init; } = false;
+
+  /// <summary>
+  /// 已開啟競標
+  /// </summary>
+  public Boolean IsBidOpen { get; init; } = false;
+
+  /// <summary>
+  /// 競標開啟
+  /// </summary>
+  public int BidOpenSn { get; init; } = 0;
+
+  /// <summary>
+  /// 這輪出價開始時間:自動
+  /// </summary>
+  public DateTime? ThisBidOpenTime { get; init; } = null;
+
+  /// <summary>
+  /// 這輪出價關閉時間:自動
+  /// </summary>
+  public DateTime? ThisBidCloseTime { get; init; } = null;
+}
+
+public record BidMsg
+{
+  public required string LotNo { get; init; }
+  public required string BidderNo { get; init; }
+  public decimal BidPrice { get; init; }
+  public int BidOpenSn { get; init; }
+}

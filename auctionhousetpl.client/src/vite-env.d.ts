@@ -46,7 +46,9 @@ interface ILiveAuctionStatus {
   curLotNo: string
   curBidPrice: number
   bidIncrement: number 
+  isLocked: boolean
+  isBidOpen: boolean
+  bidOpenSn: number
   thisBidOpenTime?: string
   thisBidCloseTime?: string
-  isLocked: boolean
 }
