@@ -46,9 +46,53 @@ public class AuctionController(
   }
 
   [HttpPost("[action]")]
-  public ActionResult LockLotForBidding()
+  public ActionResult<string> LockLotForBidding()
   {
-    _liveSvc.LockLotForBidding();
-    return Ok();
+    string msg = _liveSvc.LockLotForBidding();
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
   }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> UnlockLot()
+  {
+    string msg = _liveSvc.UnlockLot();
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
+  }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> SetBidIncrement([FromForm] decimal bidInc)
+  {
+    string msg = _liveSvc.SetBidIncrement(bidInc);
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
+  }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> StartBidding()
+  {
+    string msg = _liveSvc.StartBidding();
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
+  }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> StopBidding()
+  {
+    string msg = _liveSvc.StopBidding();
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
+  }
+
 }

@@ -13,6 +13,8 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// 資源：Rowversion 累進種子。
   /// </summary>
   static uint _rowversionCounter = 0;
+  
+  static int _bidOpenSnCounter = 0;
 
   /// <summary>
   /// 資源：鎖定物件。
@@ -61,17 +63,102 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// <summary>
   /// 鎖住拍品才可開始競標。
   /// </summary>
-  public void LockLotForBidding()
+  public string LockLotForBidding()
   {
     lock(_lock)
     {
-      if (_status is null) return;
+      if (_status is null) 
+        return "非預期狀態不可執行！";
+
+      // GO
       _status = _status with 
       {
         IsLocked = true,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
+
+      return "SUCCESS";
     }
   }
+
+  public string UnlockLot()
+  {
+    lock(_lock)
+    {
+      if (_status is null) 
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with 
+      {
+        IsLocked = false,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
+  /// <summary>
+  /// 設定出價增額/一刀增額。
+  /// </summary>
+  public string SetBidIncrement(decimal bidInc)
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with
+      {
+        BidIncrement = bidInc,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
+  public string StartBidding()
+  {
+    lock(_lock)
+    {
+      if (_status is null) 
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with 
+      {
+        IsBidOpen = true, // 開啟競標。
+        BidOpenSn = Interlocked.Increment(ref _bidOpenSnCounter), // 產生一個新的競標開啟序號。
+        ThisBidOpenTime = DateTime.Now,
+        ThisBidCloseTime = null,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
+  public string StopBidding()
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with
+      {
+        IsBidOpen = false, // 開啟競標。
+        ThisBidCloseTime = DateTime.Now,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
 }
 

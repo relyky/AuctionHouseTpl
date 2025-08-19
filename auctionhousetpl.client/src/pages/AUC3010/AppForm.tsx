@@ -31,7 +31,11 @@ export default function AUC3010_AppForm() {
 
       <CurLotWidget lotNo={info.curLotNo} />
 
-      {info.isLocked && <Box typography='h2' textAlign='center' color='primary.main'>開始競標</Box> }
+      <Typography variant='h5' textAlign='center'>出價金額<small> + 出價增額</small></Typography>
+      <Typography variant='h1' textAlign='center'>{info.curBidPrice}<small> + {info.bidIncrement}</small></Typography>
+      
+      {info.isLocked && <Box typography='h2' textAlign='center' color='primary.main'>拍品鎖住</Box>}
+      {info.isBidOpen && <Box typography='h2' textAlign='center' color='primary.main'>開始競標</Box>}
 
       <pre>info: {JSON.stringify(info, null, 2)}</pre>
     </Container>

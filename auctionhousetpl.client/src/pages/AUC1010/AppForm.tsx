@@ -1,21 +1,23 @@
-import { useMemo, useState } from "react";
-import { Alert, Button, Container, LinearProgress, Typography } from "@mui/material";
+import StreamIcon from '@mui/icons-material/RunCircle';
+import { Alert, Box, Button, Container, LinearProgress, Typography } from "@mui/material";
+import { useMemo, useRef, useState } from "react";
 import { useAccountState } from "../../atoms/accountAtom";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
-import Swal from "sweetalert2";
 import CurLotWidget from "../AUC3010/CurLotWidget";
-import StreamIcon from '@mui/icons-material/RunCircle';
+import type { SnackbarWidgetHandle } from "../../widgets/SnackbarWidget";
+import SnackbarWidget from "../../widgets/SnackbarWidget";
 
 /**
  * 競標出價
  */
 export default function AUC1010_AppForm() {
+  const snackbarRef = useRef<SnackbarWidgetHandle>(null);
   const account = useAccountState()
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
 
   const f_disabled = useMemo(() => {
-    return f_starting || !(liveSt?.isLocked ?? false)
+    return f_starting || !(liveSt?.isBidOpen ?? false)
   }, [f_starting, liveSt]);
 
   if (account.bidderNo === 'B000') {
@@ -40,16 +42,24 @@ export default function AUC1010_AppForm() {
 
       <CurLotWidget lotNo={liveSt.curLotNo} />
 
-      <Button onClick={handleBid} disabled={f_disabled} size='large' variant='contained' color='primary'>
-        出價
-      </Button>
+      <Typography variant='h5' textAlign='center'>出價金額<small> + 出價增額</small></Typography>
+      <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
+
+      <Box sx={{ textAlign: 'center' }}>
+        <Button size='large' variant='contained' color='primary'
+          onClick={handleBid} disabled={f_disabled}>
+          出價
+        </Button>
+      </Box>
 
       <pre>accountState:{JSON.stringify(account, null, '  ')}</pre>
       <pre>liveStatus:{JSON.stringify(liveSt, null, '  ')}</pre>
+
+      <SnackbarWidget ref={snackbarRef} />
     </Container>
   )
 
   function handleBid() {
-    Swal.fire('未實作！先要能開啟競標對象！');
+    snackbarRef.current?.ShowToast('出價功能尚未實作！', 'error');
   }
 }
