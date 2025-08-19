@@ -16,22 +16,37 @@ public partial class AuctionDbContext : DbContext
     {
     }
 
+    public virtual DbSet<BidOpenLog> BidOpenLogs { get; set; }
+
     public virtual DbSet<Bidder> Bidders { get; set; }
 
     public virtual DbSet<BiddingEvent> BiddingEvents { get; set; }
-
-    public virtual DbSet<BiddingOpenLog> BiddingOpenLogs { get; set; }
 
     public virtual DbSet<HammeredRecord> HammeredRecords { get; set; }
 
     public virtual DbSet<Lot> Lots { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=relynb4;Initial Catalog=AuctionDB;Integrated Security=True;Encrypt=False");
+        => optionsBuilder.UseSqlServer("Name=ConnectionStrings:DefaultConnection");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<BidOpenLog>(entity =>
+        {
+            entity.HasKey(e => e.BidOpenSn).HasName("PK_BiddingOpen");
+
+            entity.ToTable("BidOpenLog", tb => tb.HasComment("拍賣官競價開啟過程紀錄"));
+
+            entity.Property(e => e.BidOpenSn).ValueGeneratedNever();
+            entity.Property(e => e.Action).HasComment("操作分類");
+            entity.Property(e => e.ActionDesc).HasComment("操作簡述");
+            entity.Property(e => e.Args).HasComment("參教:JSON");
+            entity.Property(e => e.LogDtm).HasComment("紀錄系統時間");
+            entity.Property(e => e.LotNo)
+                .IsFixedLength()
+                .HasComment("拍品編號");
+        });
+
         modelBuilder.Entity<Bidder>(entity =>
         {
             entity.ToTable("Bidder", tb => tb.HasComment("競標人註冊時聯絡資料"));
@@ -69,31 +84,19 @@ public partial class AuctionDbContext : DbContext
                 .HasConstraintName("FK_BiddingEvent_Lot");
         });
 
-        modelBuilder.Entity<BiddingOpenLog>(entity =>
-        {
-            entity.HasKey(e => e.OpenNo).HasName("PK_BiddingOpen");
-
-            entity.ToTable("BiddingOpenLog", tb => tb.HasComment("拍賣官競價開啟過程紀錄"));
-
-            entity.Property(e => e.OpenNo).ValueGeneratedNever();
-            entity.Property(e => e.LotNo)
-                .IsFixedLength()
-                .HasComment("拍品編號");
-        });
-
         modelBuilder.Entity<HammeredRecord>(entity =>
         {
             entity.Property(e => e.LotNo)
                 .IsFixedLength()
                 .HasComment("拍品編號");
             entity.Property(e => e.BidResult).HasComment("拍賣結果: Hammered.落槌; Passed.流標;");
-            entity.Property(e => e.BiddingSsn).HasComment("競價序號: 反查用。");
+            entity.Property(e => e.BiddingSn).HasComment("競價序號: 反查用。");
             entity.Property(e => e.HammerPrice).HasComment("落槌成交價");
             entity.Property(e => e.WinnerNo)
                 .IsFixedLength()
                 .HasComment("得標人編號");
 
-            entity.HasOne(d => d.BiddingSsnNavigation).WithMany(p => p.HammeredRecords).HasConstraintName("FK_HammeredRecord_BiddingEvent");
+            entity.HasOne(d => d.BiddingSnNavigation).WithMany(p => p.HammeredRecords).HasConstraintName("FK_HammeredRecord_BiddingEvent");
 
             entity.HasOne(d => d.LotNoNavigation).WithOne(p => p.HammeredRecord)
                 .OnDelete(DeleteBehavior.ClientSetNull)

@@ -40,15 +40,14 @@ public partial class HammeredRecord
     /// <summary>
     /// 競價序號: 反查用。
     /// </summary>
-    [Column("BiddingSSN")]
-    public int? BiddingSsn { get; set; }
+    public int? BiddingSn { get; set; }
 
     [Column(TypeName = "datetime")]
     public DateTime HammerTime { get; set; }
 
-    [ForeignKey("BiddingSsn")]
+    [ForeignKey("BiddingSn")]
     [InverseProperty("HammeredRecords")]
-    public virtual BiddingEvent? BiddingSsnNavigation { get; set; }
+    public virtual BiddingEvent? BiddingSnNavigation { get; set; }
 
     [ForeignKey("LotNo")]
     [InverseProperty("HammeredRecord")]

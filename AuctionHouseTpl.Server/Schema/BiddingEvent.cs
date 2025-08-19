@@ -13,8 +13,7 @@ namespace AuctionHouseTpl.Server.Schema;
 public partial class BiddingEvent
 {
     [Key]
-    [Column("BiddingSSN")]
-    public int BiddingSsn { get; set; }
+    public int BiddingSn { get; set; }
 
     [StringLength(4)]
     [Unicode(false)]
@@ -40,7 +39,6 @@ public partial class BiddingEvent
     /// <summary>
     /// 開放出價次號: 拍賣官開放出價次號,自動產生
     /// </summary>
-    [Column("BidOpenSN")]
     public int BidOpenSn { get; set; }
 
     /// <summary>
@@ -53,7 +51,7 @@ public partial class BiddingEvent
     [InverseProperty("BiddingEvents")]
     public virtual Bidder BidderNoNavigation { get; set; } = null!;
 
-    [InverseProperty("BiddingSsnNavigation")]
+    [InverseProperty("BiddingSnNavigation")]
     public virtual ICollection<HammeredRecord> HammeredRecords { get; set; } = new List<HammeredRecord>();
 
     [ForeignKey("LotNo")]
