@@ -10,61 +10,74 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   const abortRef = useRef<AbortController>(null)
 
   const startDataStream = useCallback(async () => {
-    setStarting(true);
-    abortRef.current = new AbortController();
-    const response = await fetch('/api/Broadcast/RequestLiveAuctionStream', {
-      method: 'POST',
-      signal: abortRef.current.signal,
-    });
-
-    setStarting(false);
-    setStreaming(true);
-    const reader = response.body!.getReader();
-    const decoder = new TextDecoder();
-
     try {
-      while (true) {
-        const { done, value } = await reader.read();
+      setStarting(true);
+      abortRef.current = new AbortController();
+      const response = await fetch('/api/Broadcast/RequestLiveAuctionStream', {
+        method: 'POST',
+        signal: abortRef.current.signal,
+      });
 
-        // 正常結束
-        if (done) {
-          console.log('stream end')
-          abortRef.current = null;
-          break;
+      setStarting(false);
+      setStreaming(true);
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+
+          // 正常結束
+          if (done) {
+            console.log('stream end')
+            abortRef.current = null;
+            break;
+          }
+
+          const chunk = decoder.decode(value);
+          console.debug('Received.chunk', chunk);
+
+          // 最後一個 chunk === ']' 不處理。
+          if (chunk === ']') continue;
+
+          // chunk 解析 => IForecast
+          const json = chunk.slice(1); // 解析出單元 JSON 字串。
+          const info: ILiveAuctionStatus = JSON.parse(json);
+          notifier(info); // 通知外部處理資料
         }
-
-        const chunk = decoder.decode(value);
-        console.debug('Received.chunk', chunk);
-
-        // 最後一個 chunk === ']' 不處理。
-        if (chunk === ']') continue;
-
-        // chunk 解析 => IForecast
-        const json = chunk.slice(1); // 解析出單元 JSON 字串。
-        const info: ILiveAuctionStatus = JSON.parse(json);
-        notifier(info); // 通知外部處理資料
       }
-    }
-    catch (err) {
+      catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          console.debug('✅ Stream aborted by user', { err });
+        } else {
+          throw err;
+        }
+      }
+
+      // SUCCESS: 正常結束串流
+      setStreaming(false);
+    } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
-        console.log('✅ Stream aborted by user');
+        console.debug('✅ Stream aborted', { err });
       } else {
-        throw err;
+        console.error('❌ startDataStream.ERROR', { err });
       }
-    }
 
-    //
-    setStreaming(false);
+      setStarting(false);
+      setStreaming(false);
+    }
   }, [notifier]);
 
   useEffect(() => {
     if (!abortRef.current)
-      startDataStream();
+      startDataStream()
+        .then(() => console.log('startDataStream.DONE'))
+        .catch(err => console.log('startDataStream.CATCH', { err }));
 
     return () => {
       if (abortRef.current) {
-        abortRef.current.abort(); // 中止串流
-        console.log("stream aborted in useEffect-return.");
+        //abortRef.current.abort('stream aborted in useEffect-return.'); // 正常中止串流
+        abortRef.current.abort(new DOMException('stream aborted in useEffect-return.', 'AbortError')); // 正常中止串流
         abortRef.current = null;
       }
     }
