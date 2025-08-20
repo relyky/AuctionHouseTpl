@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
-import { Alert, Snackbar } from '@mui/material';
+import { Alert, Box, Snackbar } from '@mui/material';
 import type { AlertColor } from '@mui/material';
 
 export type SnackbarWidgetHandle = {
@@ -33,8 +33,8 @@ const SnackbarWidget = forwardRef<SnackbarWidgetHandle>((_, ref) => {
       onClose={handleClose}
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
     >
-      <Alert onClose={handleClose} severity={severity} variant="filled">
-        {message}
+      <Alert onClose={handleClose} severity={severity} variant="filled" >
+        <Box minWidth={220}>{message}</Box>
       </Alert>
     </Snackbar>
   );

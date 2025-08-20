@@ -10,9 +10,3 @@ public record WeatherForecast
 
   public string? Summary { get; set; }
 }
-
-public record LotProfile
-{
-  public required string LotNo { get; set; }
-  public required string LotTitle { get; set; }
-}

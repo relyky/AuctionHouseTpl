@@ -22,7 +22,7 @@ export default function AUC2010_AppForm() {
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h4'>
         <span>AUC2010 拍賣面板</span>
-        <StreamIcon color={f_streaming ? 'primary' : 'disabled'} />
+        <StreamIcon color={f_streaming ? 'primary' : 'disabled'} titleAccess='拍品推送' />
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 

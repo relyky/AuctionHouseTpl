@@ -1,7 +1,9 @@
 ﻿using AuctionHouseTpl.Server.DTO;
 using AuctionHouseTpl.Server.Services;
+using Dapper;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 using Vista.DB;
 using Vista.DB.Schema;
 using Vista.DbPanda;
@@ -38,11 +40,23 @@ public class BidderController(
   }
 
   [HttpPost("[action]")]
-  public ActionResult<string> SubmitBid(BidMsg bid)
+  public ActionResult<string> SubmitBid(BidMsg bidMsg)
   {
-    return BadRequest($"{nameof(SubmitBid)}未實作。");
+    string sql = """
+INSERT INTO [BiddingEvent] ([LotNo], [BidderNo], [BidPrice], [IsValid], [BidOpenSn], [BidTimestamp])
+OUTPUT INSERTED.*
+VALUES (@LotNo, @BidderNo, @BidPrice, 'N', @BidOpenSn, GETDATE());
+""";
+
+    using var conn = DBHelper.AUCDB.Open();
+    using var txn = conn.BeginTransaction();
+    var bidEvent = conn.QuerySingle<BiddingEvent>(sql, bidMsg, txn);
+    txn.Commit();
+
+    // 用來產生即時競標狀態(訊息泡泡)。
+    _liveSvc.PushBiddingEvent(bidEvent);
+
     return Ok("SUCCESS");
   }
-
 
 }

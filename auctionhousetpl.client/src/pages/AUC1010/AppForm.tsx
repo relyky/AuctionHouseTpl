@@ -3,9 +3,11 @@ import { Alert, Box, Button, Container, LinearProgress, Typography } from "@mui/
 import { useMemo, useRef, useState } from "react";
 import { useAccountState } from "../../atoms/accountAtom";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
-import CurLotWidget from "../AUC3010/CurLotWidget";
 import type { SnackbarWidgetHandle } from "../../widgets/SnackbarWidget";
+import CurLotWidget from "../AUC3010/CurLotWidget";
 import SnackbarWidget from "../../widgets/SnackbarWidget";
+import axios from 'axios';
+import Swal from 'sweetalert2';
 
 /**
  * 競標出價
@@ -36,7 +38,7 @@ export default function AUC1010_AppForm() {
     <Container component="main" maxWidth='xs' sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h4'>
         <span>AUC1010 競標出價</span>
-        <StreamIcon color={f_streaming ? 'primary' : 'disabled'} />
+        <StreamIcon color={f_streaming ? 'primary' : 'disabled'} titleAccess='拍品推送' />
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 
@@ -59,7 +61,30 @@ export default function AUC1010_AppForm() {
     </Container>
   )
 
-  function handleBid() {
-    snackbarRef.current?.ShowToast('出價功能尚未實作！', 'error');
+  async function handleBid() {
+    if (!liveSt) {
+      Swal.fire('無拍品資訊無法執行！');
+      return
+    }
+
+    if (!account) {
+      Swal.fire('無登入者資訊無法執行！');
+      return
+    }
+
+    const bidMsg: IBidMsg = {
+      lotNo: liveSt.curLotNo,
+      bidderNo: account.bidderNo,
+      bidPrice: liveSt.curBidPrice + liveSt.bidIncrement,
+      bidOpenSn: liveSt.bidOpenSn,
+    }
+
+    const response = await axios.post<string>(`/api/Bidder/SubmitBid`, bidMsg)
+    //console.debug('registerAsync', response)
+    if (response.status === 200 && response.data === 'SUCCESS') {
+      snackbarRef.current?.ShowToast('已送出出價', 'success');
+    } else {
+      Swal.fire('出價失敗！', response.data, 'error');
+    }
   }
 }

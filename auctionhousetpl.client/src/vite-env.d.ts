@@ -52,3 +52,21 @@ interface ILiveAuctionStatus {
   thisBidOpenTime?: string
   thisBidCloseTime?: string
 }
+
+interface IBidMsg
+{
+  lotNo: string
+  bidderNo: string
+  bidPrice: number
+  bidOpenSn: number // int
+}
+
+interface IBiddingEvent {
+  biddingSn: number
+  lotNo: string
+  bidderNo: string
+  bidPrice: number
+  isValid: 'Y' | 'N'
+  bidOpenSn: number
+  bidTimestamp: string // ISO 8601 格式的時間字串
+}

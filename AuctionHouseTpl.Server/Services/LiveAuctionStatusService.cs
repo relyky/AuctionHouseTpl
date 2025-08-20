@@ -1,4 +1,5 @@
 ﻿using AuctionHouseTpl.Server.DTO;
+using System.Collections.Immutable;
 using Vista.DB.Schema;
 
 namespace AuctionHouseTpl.Server.Services;
@@ -13,7 +14,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// 資源：Rowversion 累進種子。
   /// </summary>
   static uint _rowversionCounter = 0;
-  
+
   static int _bidOpenSnCounter = 0;
 
   /// <summary>
@@ -53,7 +54,8 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     {
       if (_status?.IsLocked ?? false) return;
 
-      _status = new LiveAuctionStatus { 
+      _status = new LiveAuctionStatus
+      {
         CurLotNo = lotNo,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
@@ -65,13 +67,13 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// </summary>
   public string LockLotForBidding()
   {
-    lock(_lock)
+    lock (_lock)
     {
-      if (_status is null) 
+      if (_status is null)
         return "非預期狀態不可執行！";
 
       // GO
-      _status = _status with 
+      _status = _status with
       {
         IsLocked = true,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
@@ -83,13 +85,13 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
 
   public string UnlockLot()
   {
-    lock(_lock)
+    lock (_lock)
     {
-      if (_status is null) 
+      if (_status is null)
         return "非預期狀態不可執行！";
 
       // GO
-      _status = _status with 
+      _status = _status with
       {
         IsLocked = false,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
@@ -122,13 +124,13 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
 
   public string StartBidding()
   {
-    lock(_lock)
+    lock (_lock)
     {
-      if (_status is null) 
+      if (_status is null)
         return "非預期狀態不可執行！";
 
       // GO
-      _status = _status with 
+      _status = _status with
       {
         IsBidOpen = true, // 開啟競標。
         BidOpenSn = Interlocked.Increment(ref _bidOpenSnCounter), // 產生一個新的競標開啟序號。
@@ -157,6 +159,24 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       };
 
       return "SUCCESS";
+    }
+  }
+
+  public void PushBiddingEvent(BiddingEvent bidEvent)
+  {
+    lock (_lock)
+    {
+      biddingEventList.Add(bidEvent);
+    }
+  }
+
+  public ImmutableList<BiddingEvent> PopBiddingEventBubble(int biddingSn)
+  {
+    lock (_lock)
+    {
+      return biddingEventList.Where(c => c.BiddingSn > biddingSn)
+                      .OrderByDescending(be => be.BidTimestamp)
+                      .ToImmutableList();
     }
   }
 

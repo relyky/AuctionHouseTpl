@@ -59,3 +59,9 @@ public record BidMsg
   public decimal BidPrice { get; init; }
   public int BidOpenSn { get; init; }
 }
+
+public record LotProfile
+{
+  public required string LotNo { get; set; }
+  public required string LotTitle { get; set; }
+}
