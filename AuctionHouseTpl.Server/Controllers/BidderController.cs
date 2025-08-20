@@ -1,9 +1,10 @@
-﻿using AuctionHouseTpl.Server.Data;
-using AuctionHouseTpl.Server.DTO;
-using AuctionHouseTpl.Server.Schema;
+﻿using AuctionHouseTpl.Server.DTO;
 using AuctionHouseTpl.Server.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Vista.DB;
+using Vista.DB.Schema;
+using Vista.DbPanda;
 
 namespace AuctionHouseTpl.Server.Controllers;
 
@@ -14,14 +15,14 @@ namespace AuctionHouseTpl.Server.Controllers;
 [Route("api/[controller]")]
 public class BidderController(
   ILogger<BidderController> _logger,
-  LiveAuctionStatusService _liveSvc,
-  AuctionDbContext _dbctx
+  LiveAuctionStatusService _liveSvc
   ) : ControllerBase
 {
-  [HttpPost("[action]/{id}")]
-  public ActionResult<Bidder> GetBidder(string id)
+  [HttpPost("[action]/{BidderNo}")]
+  public ActionResult<Bidder> GetBidder(string BidderNo)
   {
-    var bidder = _dbctx.Bidders.Find(id);
+    using var conn = DBHelper.AUCDB.Open();
+    var bidder = conn.GetEx<Bidder>(new { BidderNo });
     if (bidder == null)
     {
       //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。

@@ -1,10 +1,11 @@
-﻿using AuctionHouseTpl.Server.Data;
-using AuctionHouseTpl.Server.DTO;
-using AuctionHouseTpl.Server.Schema;
+﻿using AuctionHouseTpl.Server.DTO;
 using AuctionHouseTpl.Server.Services;
+using Dapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Vista.DB;
+using Vista.DB.Schema;
+using Vista.DbPanda;
 
 namespace AuctionHouseTpl.Server.Controllers;
 
@@ -15,21 +16,23 @@ namespace AuctionHouseTpl.Server.Controllers;
 [ApiController]
 public class AuctionController(
   ILogger<BidderController> _logger,
-  AuctionDbContext _dbctx,
   LiveAuctionStatusService _liveSvc
   ) : ControllerBase
 {
   [HttpPost("[action]")]
   public ActionResult<IEnumerable<LotProfile>> QryLotProfileList()
   {
-    var profileList = _dbctx.Database.SqlQuery<LotProfile>($"SELECT [LotNo],[LotTitle] FROM [Lot] WHERE [Status]='Checked' ");
+    using var conn = DBHelper.AUCDB.Open();
+    var profileList = conn.Query<LotProfile>($"SELECT [LotNo],[LotTitle] FROM [Lot] WHERE [Status]='Checked' ")
+                          .AsList();
     return Ok(profileList);
   }
 
-  [HttpPost("[action]/{id}")]
-  public ActionResult<Bidder> GetLot(string id)
+  [HttpPost("[action]/{LotNo}")]
+  public ActionResult<Lot> GetLot(string LotNo)
   {
-    var lot = _dbctx.Lots.Find(id);
+    using var conn = DBHelper.AUCDB.Open();
+    var lot = conn.GetEx<Lot>(new { LotNo });
     if (lot == null)
     {
       //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。

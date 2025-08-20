@@ -1,5 +1,5 @@
 ﻿using AuctionHouseTpl.Server.DTO;
-using AuctionHouseTpl.Server.Schema;
+using Vista.DB.Schema;
 
 namespace AuctionHouseTpl.Server.Services;
 
