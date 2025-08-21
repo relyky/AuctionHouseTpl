@@ -37,8 +37,8 @@ function CurLotWidget(props: {
   });
 
   return (
-    <Card sx={{ display: 'flex' }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    <Card sx={{ display: 'flex', width: '100%' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <CardContent sx={{ flex: '1 0 auto' }}>
           <Typography variant="h5">
             {lot?.lotNo} {lot?.lotTitle}
