@@ -254,7 +254,7 @@ export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
           setBaseBiddingSn({ baseBiddingSn: lastBiddingSn }); // 更新狀態
           setTimeout(() =>
             requestBiddingEventProcess(lastBiddingSn)
-            , 103); // 等待 0.1 秒後再請求。
+            , 211); // 等待 0.2 秒後再請求。103,211,
         }
       });
     }

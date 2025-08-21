@@ -18,19 +18,19 @@ export default function MainLayout() {
         <NavLink to="/">
           首頁
         </NavLink>
-        <NavLink to="/demo01">
+        <NavLink to="/demo01" target='_blank'>
           Demo01
         </NavLink>
-        <NavLink to="/lots">
+        <NavLink to="/lots" target='_blank'>
           拍品展覽
         </NavLink>
-        <NavLink to="/bidder">
+        <NavLink to="/bidder" target='_blank'>
           競標人
         </NavLink>
-        <NavLink to="/auction">
+        <NavLink to="/auction" target='_blank'>
           拍賣官
         </NavLink>
-        <NavLink to="/broadcast">
+        <NavLink to="/broadcast" target='_blank'>
           拍賣廣播
         </NavLink>
       </nav>

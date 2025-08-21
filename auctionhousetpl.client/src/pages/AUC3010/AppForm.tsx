@@ -46,7 +46,7 @@ export default function AUC3010_AppForm() {
   return (
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h3'>
-        <span>AUC3010 拍賣狀態廣播</span>
+        <span>拍賣狀態廣播</span>
         <StreamIcon color={f_streaming ? 'primary' : f_starting ? 'warning' : 'disabled'} titleAccess='拍品推送' />
         <BubbleIcon color={f_pumping ? 'primary' : 'disabled'} titleAccess='出價訊息' />
 

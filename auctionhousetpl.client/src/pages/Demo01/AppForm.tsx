@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAtomValue } from 'jotai';
-import { Button, Container, Divider, LinearProgress, Typography } from '@mui/material';
+import { Box, Button, Container, Divider, LinearProgress, Paper, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { counterAtom } from '../../atoms/metaAtom';
 import { delayPromise } from '../../tools/utils';
@@ -24,6 +24,16 @@ export default function Demo01_AppForm() {
   return (
     <Container>
       <Typography variant='h3'>counterAtom: {counterValue}</Typography>
+
+      <Divider />
+
+      <Box sx={{ display: 'grid', gridAutoFlow: 'column', gridTemplateRows: 'repeat(3, 1fr)' }}>
+        <Paper sx={{ p: 4 }}>1</Paper>
+        <Paper sx={{ p: 4 }}>2</Paper>
+        <Paper sx={{ p: 4 }}>3</Paper>
+        <Paper sx={{ p: 4 }}>4</Paper>
+        <Paper sx={{ p: 4 }}>5</Paper>
+      </Box>
 
       <Divider />
 

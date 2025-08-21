@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Box, Container, Grid, LinearProgress, Typography } from "@mui/material";
+import { Box, Container, Grid, LinearProgress, Paper, Typography } from "@mui/material";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
 import Swal from "sweetalert2";
 import PickCurLotPanel from "./PickCurLotPanel";
@@ -25,10 +25,13 @@ export default function AUC2010_AppForm() {
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 
-      <Box display='grid' gap={1}>
+      <Box display='grid' sx={{ gridAutoFlow: 'column', gap: 1, gridTemplateRows: 'repeat(3, auto)' }}>
         <PickCurLotPanel liveSt={liveSt} />
         <CurLotPannel liveSt={liveSt} />
         <LockCurLotPanel liveSt={liveSt} />
+        <Box>
+          <h1>bidding events</h1>
+        </Box>
       </Box>
 
       <pre>liveStatus:{JSON.stringify(liveSt, null, '  ')}</pre>
