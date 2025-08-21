@@ -54,7 +54,8 @@ VALUES (@LotNo, @BidderNo, @BidPrice, 'N', @BidOpenSn, GETDATE());
     txn.Commit();
 
     // 用來產生即時競標狀態(訊息泡泡)。
-    _liveSvc.PushBiddingEvent(bidEvent);
+    _liveSvc.BroadcastBiddingEventBubble.Enqueue(bidEvent);
+    _logger.LogTrace("BroadcastBiddingEventBubble.Enqueue ← {BidderNo} {BiddingSn}", bidEvent.BidderNo, bidEvent.BiddingSn);
 
     return Ok("SUCCESS");
   }

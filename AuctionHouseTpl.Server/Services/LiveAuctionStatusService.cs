@@ -1,4 +1,5 @@
 ﻿using AuctionHouseTpl.Server.DTO;
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Vista.DB.Schema;
 
@@ -15,6 +16,9 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// </summary>
   static uint _rowversionCounter = 0;
 
+  /// <summary>
+  /// 資源：競標開啟序號累進種子。
+  /// </summary>
   static int _bidOpenSnCounter = 0;
 
   /// <summary>
@@ -38,10 +42,15 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   LiveAuctionStatus? _status = null;
 
   /// <summary>
-  /// 這一輪競價訊息。
-  /// 來自競標人投出的出價。先記入資料庫再更新到這裡。
+  /// 所有競價資訊統一以資料庫的為準。故不做中介緩存。
   /// </summary>
-  List<BiddingEvent> biddingEventList = [];
+  //List<BiddingEvent> biddingEventList = [];
+
+  /// <summary>
+  /// 廣播台競價訊息泡泡緩衝區 Queue。
+  /// ※ 只能有一個廣播台。不然訊息會打散到不同廣播台。
+  /// </summary>
+  public ConcurrentQueue<BiddingEvent> BroadcastBiddingEventBubble = new();
 
   public LiveAuctionStatus LiveStatus => _status ?? _empty;
 
@@ -162,23 +171,20 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     }
   }
 
-  public void PushBiddingEvent(BiddingEvent bidEvent)
-  {
-    lock (_lock)
-    {
-      biddingEventList.Add(bidEvent);
-    }
-  }
+  //public void PushBiddingEvent(BiddingEvent bidEvent)
+  //{
+  //  BroadcastBiddingEventBubble.Enqueue(bidEvent);
+  //}
 
-  public ImmutableList<BiddingEvent> PopBiddingEventBubble(int biddingSn)
-  {
-    lock (_lock)
-    {
-      return biddingEventList.Where(c => c.BiddingSn > biddingSn)
-                      .OrderByDescending(be => be.BidTimestamp)
-                      .ToImmutableList();
-    }
-  }
+  //public ImmutableList<BiddingEvent> PopBiddingEventBubble(int biddingSn)
+  //{
+  //  lock (_lock)
+  //  {
+  //    return biddingEventList.Where(c => c.BiddingSn > biddingSn)
+  //                    .OrderByDescending(be => be.BidTimestamp)
+  //                    .ToImmutableList();
+  //  }
+  //}
 
 }
 

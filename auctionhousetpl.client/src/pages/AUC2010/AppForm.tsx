@@ -4,7 +4,6 @@ import { useBroadcastStream } from "../../hooks/useBroadcastStream";
 import Swal from "sweetalert2";
 import PickCurLotPanel from "./PickCurLotPanel";
 import LockCurLotPanel from "./LockCurLotPanel";
-import CurLotWidget from "../AUC3010/CurLotWidget";
 import CurLotPannel from "./CurLotPannel";
 import StreamIcon from '@mui/icons-material/RunCircle';
 

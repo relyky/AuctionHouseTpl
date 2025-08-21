@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { delayPromise } from "../tools/utils";
+import axios from "axios";
 
+/**
+ * 推訊息事件處理函式。
+ */
 export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   : [f_starting: boolean, f_streaming: boolean] {
   const [f_streaming, setStreaming] = useState<boolean>(false);
@@ -86,8 +91,11 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   return [f_starting, f_streaming];
 }
 
+/**
+ * 推訊息事件處理函式。
+ */
 export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void, args: object)
-  : [f_starting: boolean, f_streaming: boolean] {
+  : [toggleDataStream: () => void, f_starting: boolean, f_streaming: boolean] {
   const [f_streaming, setStreaming] = useState<boolean>(false);
   const [f_starting, setStarting] = useState<boolean>(false);
 
@@ -98,11 +106,17 @@ export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void, a
   const startDataStream = useCallback(async () => {
     try {
       setStarting(true);
+
+      await delayPromise(1000)
+      console.info('RequestBiddingEventStream', 'GO')
+
       abortRef.current = new AbortController();
       const response = await fetch('/api/Broadcast/RequestBiddingEventStream/0', {
         method: 'POST',
         signal: abortRef.current.signal,
       });
+
+      console.info('RequestBiddingEventStream', { response })
 
       setStarting(false);
       setStreaming(true);
@@ -141,6 +155,7 @@ export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void, a
         if (err instanceof DOMException && err.name === 'AbortError') {
           console.debug('✅ Stream aborted by user', { err });
         } else {
+          console.error('✅ Stream aborted.error', { err });
           throw err;
         }
       }
@@ -159,11 +174,22 @@ export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void, a
     }
   }, [notifier]);
 
+  const toggleDataStream = useCallback(async () => {
+    if (abortRef.current) {
+      abortRef.current.abort(); // 中止串流
+      console.log("stream aborted");
+      abortRef.current = null;
+    } else {
+      startDataStream(); // 啟動串流
+      console.log("stream start");
+    }
+  }, [])
+
   useEffect(() => {
-    if (!abortRef.current)
-      startDataStream()
-        .then(() => console.log('startDataStream.DONE'))
-        .catch(err => console.log('startDataStream.CATCH', { err }));
+    //if (!abortRef.current)
+    //  startDataStream()
+    //    .then(() => console.log('startDataStream.DONE'))
+    //    .catch(err => console.log('startDataStream.CATCH', { err }));
 
     return () => {
       if (abortRef.current) {
@@ -174,5 +200,67 @@ export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void, a
     }
   }, []);
 
-  return [f_starting, f_streaming];
+  return [toggleDataStream, f_starting, f_streaming];
+}
+
+//---------------
+async function qryBiddingEvent(baseBiddingSn: number) {
+  const response = await axios.post<IBiddingEvent[]>(`/api/Broadcast/QryBiddingEvent/${baseBiddingSn}`);
+  if (response.status !== 200) return []; // 視同查無資料。
+  const infoList = response.data;
+  return infoList;
+}
+
+/**
+ * 拉訊息事件處理函式。
+ */
+export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
+  : [f_pumping: boolean, baseBiddingSn: number] {
+  const [f_pumping, setPumping] = useState<boolean>(false);
+
+  const [baseBiddingSn, setBaseBiddingSn] = useState<number>(320);
+
+  const doBiddingEventProcess = useCallback(async (baseBiddingSn: number) => {
+    const infoList = await qryBiddingEvent(baseBiddingSn)
+
+    let lastBiddingSn = baseBiddingSn;
+    infoList.forEach(info => {
+      notifier(info); // 通知外部處理資料
+      if (info.biddingSn > baseBiddingSn) {
+        lastBiddingSn = info.biddingSn; // 更新最後的 biddingSn
+      }
+    });
+
+    return lastBiddingSn; // 返回最新的 biddingSn
+  }, [notifier]);
+
+  useEffect(() => {
+    /**
+     * 遞迴請求拍賣事件處理函式。
+     */
+    function requestBiddingEventProcess(baseBiddingSn: number) {
+      doBiddingEventProcess(baseBiddingSn).then(lastBiddingSn => {
+        if (lastBiddingSn === baseBiddingSn) {
+          setPumping(false);
+          setTimeout(() =>
+            requestBiddingEventProcess(baseBiddingSn)
+            , 2099); // 等待 2 秒後再請求。
+        }
+        else {
+          setPumping(true);
+          setBaseBiddingSn(lastBiddingSn); // 更新狀態
+          setTimeout(() =>
+            requestBiddingEventProcess(lastBiddingSn)
+            , 103); // 等待 0.1 秒後再請求。
+        }
+      });
+    }
+
+    setTimeout(() => {
+      setPumping(true);
+      requestBiddingEventProcess(baseBiddingSn);
+    }, 1000); // 等待 1 秒後啟動。
+  }, []);
+
+  return [f_pumping, baseBiddingSn]
 }

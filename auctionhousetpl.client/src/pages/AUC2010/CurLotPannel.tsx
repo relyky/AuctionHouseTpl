@@ -1,5 +1,6 @@
 import { Box, Card, CardContent, CardMedia, Paper, Skeleton, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import useAxios from 'axios-hooks';
+import StyledLockBadge from '../AUC3010/StyledLockBadge';
 
 export default function CurLotPanel(props: {
   liveSt?: ILiveAuctionStatus
@@ -17,7 +18,9 @@ export default function CurLotPanel(props: {
   }
 
   return (
-    <CurLotWidget liveSt={props.liveSt} />
+    <StyledLockBadge isLocked={props.liveSt.isLocked}>
+      <CurLotWidget liveSt={props.liveSt} />
+    </StyledLockBadge>
   )
 }
 
