@@ -53,9 +53,9 @@ VALUES (@LotNo, @BidderNo, @BidPrice, 'N', @BidOpenSn, GETDATE());
     var bidEvent = conn.QuerySingle<BiddingEvent>(sql, bidMsg, txn);
     txn.Commit();
 
-    // 用來產生即時競標狀態(訊息泡泡)。
-    _liveSvc.BroadcastBiddingEventBubble.Enqueue(bidEvent);
-    _logger.LogTrace("BroadcastBiddingEventBubble.Enqueue ← {BidderNo} {BiddingSn}", bidEvent.BidderNo, bidEvent.BiddingSn);
+    // 用來產生即時競標狀態(訊息泡泡)。※停用中
+    //_liveSvc.BroadcastBiddingEventBubble.Enqueue(bidEvent);
+    //_logger.LogTrace("BroadcastBiddingEventBubble.Enqueue ← {BidderNo} {BiddingSn}", bidEvent.BidderNo, bidEvent.BiddingSn);
 
     return Ok("SUCCESS");
   }

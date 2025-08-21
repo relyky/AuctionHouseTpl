@@ -48,6 +48,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
 
   /// <summary>
   /// 廣播台競價訊息泡泡緩衝區 Queue。
+  /// ※ 停用中!!!
   /// ※ 只能有一個廣播台。不然訊息會打散到不同廣播台。
   /// </summary>
   public ConcurrentQueue<BiddingEvent> BroadcastBiddingEventBubble = new();
