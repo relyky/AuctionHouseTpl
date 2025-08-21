@@ -21,7 +21,7 @@ const initialState: IAccountState = {
 
 //※ accountAtom 不公開
 const storage = createJSONStorage<IAccountState>(() => localStorage)
-const accountAtom = atomWithStorage<IAccountState>(ACCOUNT_KEY, initialState, storage)
+const accountAtom = atomWithStorage<IAccountState>(ACCOUNT_KEY, initialState, storage, { getOnInit: false })
 accountAtom.debugLabel = 'accountAtom'
 
 ///useAtomCallback<Result, Args extends unknown[]>(

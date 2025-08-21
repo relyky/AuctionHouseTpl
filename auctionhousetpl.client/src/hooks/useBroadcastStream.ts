@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAtom } from "jotai";
 import { delayPromise } from "../tools/utils";
+import { baseBiddingSnAtom } from "../atoms/metaAtom";
 import axios from "axios";
 
 /**
@@ -216,9 +218,10 @@ async function qryBiddingEvent(baseBiddingSn: number) {
  */
 export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
   : [f_pumping: boolean, baseBiddingSn: number] {
+  const [{ baseBiddingSn }, setBaseBiddingSn] = useAtom(baseBiddingSnAtom)
+  console.log('baseBiddingSnAtom', baseBiddingSn)
   const [f_pumping, setPumping] = useState<boolean>(false);
-
-  const [baseBiddingSn, setBaseBiddingSn] = useState<number>(320);
+  //const [baseBiddingSn, setBaseBiddingSn] = useState<number>(320);
 
   const doBiddingEventProcess = useCallback(async (baseBiddingSn: number) => {
     const infoList = await qryBiddingEvent(baseBiddingSn)
@@ -248,7 +251,7 @@ export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
         }
         else {
           setPumping(true);
-          setBaseBiddingSn(lastBiddingSn); // 更新狀態
+          setBaseBiddingSn({ baseBiddingSn: lastBiddingSn }); // 更新狀態
           setTimeout(() =>
             requestBiddingEventProcess(lastBiddingSn)
             , 103); // 等待 0.1 秒後再請求。
