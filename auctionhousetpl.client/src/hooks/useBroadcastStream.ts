@@ -5,6 +5,7 @@ import { baseBiddingSnAtom } from "../atoms/metaAtom";
 import axios from "axios";
 
 /**
+ * 要求伺服器推播現場拍賣狀態
  * 推訊息事件處理函式。
  */
 export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)

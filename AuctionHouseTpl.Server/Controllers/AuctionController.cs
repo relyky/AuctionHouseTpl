@@ -98,4 +98,22 @@ public class AuctionController(
     return Ok(msg);
   }
 
+  [HttpPost("[action]/{BidOpenSn}")]
+  public ActionResult<IEnumerable<BiddingEvent>> QryBiddingEventList(int BidOpenSn)
+  {
+    try
+    {
+      string sql = """
+SELECT * FROM [BiddingEvent] WHERE BidOpenSn = @BidOpenSn;
+""";
+
+      using var conn = DBHelper.AUCDB.Open();
+      var infoList = conn.Query<BiddingEvent>(sql, new { BidOpenSn });
+      return Ok(infoList);
+    }
+    catch (Exception ex)
+    {
+      return BadRequest($"查詢失敗！{ex.Message}");
+    }
+  }
 }

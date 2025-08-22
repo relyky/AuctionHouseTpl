@@ -12,7 +12,7 @@ export default function LockCurLotPanel(props: {
   }
 
   return (
-    <Paper sx={{ p: 2 }}>
+    <Paper sx={{ p: 2, display:'flex', flexWrap:'nowrap' }}>
       <Button onClick={handleLockCurLot} disabled={liveSt.isLocked}>鎖住拍品</Button>
       <Button onClick={handleUnlockCurLot} disabled={!liveSt.isLocked}>解鎖拍品</Button>
 

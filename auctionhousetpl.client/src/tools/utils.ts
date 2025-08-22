@@ -1,9 +1,9 @@
 /**
- * ¤u¨ã¨ç¦¡®w
+ * å·¥å…·å‡½å¼åº«
  */
 
 /**
- * ©µ¿ğ«ü©w²@¬í
+ * å»¶é²æŒ‡å®šæ¯«ç§’
  */
 export function delayPromise(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));

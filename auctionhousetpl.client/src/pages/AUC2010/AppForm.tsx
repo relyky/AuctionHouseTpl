@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Box, Container, Grid, LinearProgress, Paper, Typography } from "@mui/material";
+import { Box, Container, Grid, LinearProgress, Paper, Stack, Typography } from "@mui/material";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
-import Swal from "sweetalert2";
 import PickCurLotPanel from "./PickCurLotPanel";
 import LockCurLotPanel from "./LockCurLotPanel";
 import CurLotPannel from "./CurLotPannel";
+import DetermineValidBid from "./DetermineValidBid";
+import Swal from "sweetalert2";
+// icons
 import StreamIcon from '@mui/icons-material/RunCircle';
 
 /**
@@ -18,20 +20,36 @@ export default function AUC2010_AppForm() {
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
 
   return (
-    <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
+    <Container component="main" maxWidth='xl' sx={{ outline: 'dashed 1px red' }}>
       <Typography variant='h4'>
         <span>AUC2010 拍賣面板</span>
         <StreamIcon color={f_streaming ? 'primary' : 'disabled'} titleAccess='拍品推送' />
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 
-      <Box display='grid' sx={{ gridAutoFlow: 'column', gap: 1, gridTemplateRows: 'repeat(3, auto)' }}>
-        <PickCurLotPanel liveSt={liveSt} />
-        <CurLotPannel liveSt={liveSt} />
-        <LockCurLotPanel liveSt={liveSt} />
-        <Box>
-          <h1>bidding events</h1>
-        </Box>
+      <Grid container spacing={1} sx={{ mb: 1 }}>
+        <Grid size={4} >
+          <PickCurLotPanel liveSt={liveSt} />
+        </Grid>
+        <Grid size={8} >
+          <LockCurLotPanel liveSt={liveSt} />
+        </Grid>
+      </Grid>
+
+      <Box display='flex' gap={1}>
+        <Stack gap={1}>
+          <CurLotPannel liveSt={liveSt} />
+
+          {/* 現在出價金額 */}
+          <Paper sx={{ p: 2 }}>
+            <Typography variant='subtitle1' textAlign='center'>出價金額 + 出價增額</Typography>
+            <Typography variant='h4' textAlign='center'>{liveSt?.curBidPrice}<small> + {liveSt?.bidIncrement}</small></Typography>
+          </Paper>
+
+        </Stack>
+        <Stack gap={1}>
+          <DetermineValidBid liveSt={liveSt} />
+        </Stack>
       </Box>
 
       <pre>liveStatus:{JSON.stringify(liveSt, null, '  ')}</pre>
