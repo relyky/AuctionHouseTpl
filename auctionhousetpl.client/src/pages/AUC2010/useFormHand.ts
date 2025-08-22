@@ -5,18 +5,30 @@ import Swal from "sweetalert2";
 export default function AUC2010_Handler() {
 
   const qryBiddingEvent = useCallback(async (liveSt: ILiveAuctionStatus) => {
-    const resp = await axios.post(`/api/Auction/QryBiddingEventList/${liveSt.bidOpenSn}`)
-    if (resp.status !== 200) {
-      Swal.fire('¨ê·s¥X»ù²M³æ¥¢±Ñ', resp.data, 'error');
+    try {
+      const resp = await axios.post(`/api/Auction/QryBiddingEventList/${liveSt.bidOpenSn}`)
+      return resp.data as IBiddingEvent[];
+    } catch (err) {
+      console.error('qryBiddingEvent FAIL!', { err });
+      Swal.fire('åŸ·è¡Œå¤±æ•—', (err as Error).message, 'error');
       return [];
     }
-
-    return resp.data as IBiddingEvent[];
   }, []);
 
-  // ¦^¶Ç handlers
+  const toggleBiddingEventValid = useCallback(async (bidOpenSn: number, biddingSn: number) => {
+    try {
+      const resp = await axios.post(`/api/Auction/ToggleBiddingEventValid/${bidOpenSn}/${biddingSn}`)
+      return resp.data as IBiddingEvent;
+    } catch (err) {
+      console.error('qryBiddingEvent FAIL!', { err });
+      Swal.fire('åŸ·è¡Œå¤±æ•—', (err as Error).message, 'error');
+      return null;
+    }
+  }, []);
+
+  // å›žå‚³ handlers
   return useMemo(() =>
-    ({ qryBiddingEvent }),
-    [qryBiddingEvent]
+    ({ qryBiddingEvent, toggleBiddingEventValid }),
+    [qryBiddingEvent, toggleBiddingEventValid]
   );
 }

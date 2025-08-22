@@ -17,6 +17,7 @@
     "@mui/material": "^7.3.0",
     "axios": "^1.11.0",
     "axios-hooks": "^5.1.1",
+    "date-fns": "^4.1.0",
     "jotai": "^2.13.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

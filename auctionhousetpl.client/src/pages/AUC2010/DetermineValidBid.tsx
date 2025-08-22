@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button, Paper, Toolbar, IconButton, Typography, Alert, List, ListItem, ListItemButton, ListItemText } from '@mui/material';
+import { Alert, Button, List, ListItem, ListItemButton, ListItemText, Paper, Toolbar } from '@mui/material';
+import { parseISO, format } from 'date-fns';
 import useFormHand from './useFormHand';
-import Swal from 'sweetalert2';
 // icons
 import CheckIcon from '@mui/icons-material/Star';
 import BlankIcon from '@mui/icons-material/StarBorder';
@@ -31,9 +31,16 @@ export default function DetermineValidBid(props: {
       </Toolbar>
       <List dense={false}>
         {bidList.map((bid) => (
-          <ListItem key={bid.biddingSn} disablePadding={true} secondaryAction={<BlankIcon /> } >
-            <ListItemButton onClick={()=> Swal.fire('gogo')}>
-              <ListItemText primary={`${bid.bidOpenSn}-${bid.biddingSn}-${bid.bidderNo}-${bid.bidPrice}`} />
+          <ListItem key={bid.biddingSn} disablePadding={true} secondaryAction={bid.isValid == 'Y' ? <CheckIcon color='primary' /> : <BlankIcon /> } >
+            <ListItemButton onClick={async () => {
+              const info = await handler.toggleBiddingEventValid(bid.bidOpenSn, bid.biddingSn)
+              if (!info) return;
+              setBidList(bidList.map(b => b.biddingSn === info.biddingSn ? info : b))
+            }}>
+              <ListItemText
+                primary={`${bid.bidderNo} 出價 ${bid.bidPrice} 元`}
+                secondary={`${bid.bidTimestamp} : ${bid.bidOpenSn}-${bid.biddingSn}`}
+              />
             </ListItemButton>
           </ListItem>
         ))}

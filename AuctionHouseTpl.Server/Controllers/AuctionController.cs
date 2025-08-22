@@ -1,4 +1,5 @@
 ﻿using AuctionHouseTpl.Server.DTO;
+using AuctionHouseTpl.Server.Filters;
 using AuctionHouseTpl.Server.Services;
 using Dapper;
 using Microsoft.AspNetCore.Http;
@@ -12,6 +13,7 @@ namespace AuctionHouseTpl.Server.Controllers;
 /// <summary>
 /// 拍賣官Biz
 /// </summary>
+[TypeFilter(typeof(CatchAndLogFilter))]
 [Route("api/[controller]")]
 [ApiController]
 public class AuctionController(
@@ -101,19 +103,26 @@ public class AuctionController(
   [HttpPost("[action]/{BidOpenSn}")]
   public ActionResult<IEnumerable<BiddingEvent>> QryBiddingEventList(int BidOpenSn)
   {
-    try
-    {
-      string sql = """
+    string sql = """
 SELECT * FROM [BiddingEvent] WHERE BidOpenSn = @BidOpenSn;
 """;
 
-      using var conn = DBHelper.AUCDB.Open();
-      var infoList = conn.Query<BiddingEvent>(sql, new { BidOpenSn });
-      return Ok(infoList);
-    }
-    catch (Exception ex)
-    {
-      return BadRequest($"查詢失敗！{ex.Message}");
-    }
+    using var conn = DBHelper.AUCDB.Open();
+    var infoList = conn.Query<BiddingEvent>(sql, new { BidOpenSn });
+    return Ok(infoList);
+  }
+
+  [HttpPost("[action]/{BidOpenSn}/{BiddingSn}")]
+  public ActionResult<BiddingEvent> ToggleBiddingEventValid(int BidOpenSn, int BiddingSn)
+  {
+    using var conn = DBHelper.AUCDB.Open();
+    using var txn = conn.BeginTransaction();
+
+    var info = conn.GetEx<BiddingEvent>(new { BidOpenSn, BiddingSn }, txn);
+    info.IsValid = info.IsValid == "Y" ? "N" : "Y";
+    conn.UpdateEx<BiddingEvent>(info, new { BidOpenSn, BiddingSn }, txn);
+    txn.Commit();
+
+    return Ok(info);
   }
 }

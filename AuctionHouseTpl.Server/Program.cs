@@ -3,23 +3,23 @@ using Serilog;
 
 try
 {
-  // ¨Ï¥Î Console ¬ö¿ıªì©l¤Æ¹Lµ{¡A³o¼Ë¤~¯àÅı§@·~¨t²Î§ì¨ì¿ù»~°T®§¡C¥HÅı¡i¨Æ¥óÀËµø¾¹¡j¬d¬İ¿ù»~°T®§¡C 
+  // ä½¿ç”¨ Console ç´€éŒ„åˆå§‹åŒ–éç¨‹ï¼Œé€™æ¨£æ‰èƒ½è®“ä½œæ¥­ç³»çµ±æŠ“åˆ°éŒ¯èª¤è¨Šæ¯ã€‚ä»¥è®“ã€äº‹ä»¶æª¢è¦–å™¨ã€‘æŸ¥çœ‹éŒ¯èª¤è¨Šæ¯ã€‚ 
   Console.WriteLine($"{DateTime.Now:yyyy/MM/dd HH:mm:ss} Web host init.");
 
   var builder = WebApplication.CreateBuilder(args);
   IConfiguration config = builder.Configuration;
 
-  #region ¡±¡± Prefix system initialization -------------------------------------
-  ////## ¨ú±o¨t²Î¦WºÙ¡A¨t²Î°ò¥»°Ñ¼Æ
+  #region Â§Â§ Prefix system initialization -------------------------------------
+  ////## å–å¾—ç³»çµ±åç¨±ï¼Œç³»çµ±åŸºæœ¬åƒæ•¸
   string SystemId = config["SystemID"] ?? builder.Environment.ApplicationName;
   string LogFolder = config["LogFolder"] ?? "Log";
 
-  //¡° ©Î¨ú±o¥ş³¡¸ê®Æ®w³s½u²ÕºA
+  //â€» æˆ–å–å¾—å…¨éƒ¨è³‡æ–™åº«é€£ç·šçµ„æ…‹
   Vista.DB.DBHelper.Register(config);
 
   #endregion
 
-  #region ¡±¡± Serilog configuration. -------------------------------------------
+  #region Â§Â§ Serilog configuration. -------------------------------------------
   Log.Logger = new LoggerConfiguration()
       .ReadFrom.Configuration(builder.Configuration)
       .Enrich.WithProperty("MachineName", Environment.MachineName)
@@ -28,10 +28,10 @@ try
       .Enrich.FromLogContext()
       .WriteTo.Async(cfg =>
       {
-        //# ¤å¦rÀÉ
+        //# æ–‡å­—æª”
         cfg.File($"{LogFolder}/{SystemId}Log.txt",
               rollingInterval: RollingInterval.Day);
-        //# JSON ÀÉ
+        //# JSON æª”
         cfg.File(new Serilog.Formatting.Json.JsonFormatter(), $"{LogFolder}/{SystemId}Log.json",
               rollingInterval: RollingInterval.Day);
       })
@@ -43,7 +43,7 @@ try
   Console.WriteLine($"{DateTime.Now:yyyy/MM/dd HH:mm:ss} Web host start.");
   Log.Information("Web host start.");
 
-  #region ¡±¡± Add services to the container. -----------------------------------
+  #region Â§Â§ Add services to the container. -----------------------------------
 
   // Add services to the container.
   builder.Services.AddSingleton<LiveAuctionStatusService>();
@@ -57,7 +57,7 @@ try
 
   var app = builder.Build();
 
-  #region ¡±¡± Configure the HTTP request pipeline. -----------------------------
+  #region Â§Â§ Configure the HTTP request pipeline. -----------------------------
 
   app.UseDefaultFiles();
   app.UseStaticFiles();
@@ -86,7 +86,7 @@ try
 }
 catch (Exception ex)
 {
-  // ¨Ï¥Î Console ¬ö¿ıªì©l¤Æ¹Lµ{¡A³o¼Ë¤~¯àÅı§@·~¨t²Î§ì¨ì¿ù»~°T®§¡C¥HÅı¡i¨Æ¥óÀËµø¾¹¡j¬d¬İ¿ù»~°T®§¡C
+  // ä½¿ç”¨ Console ç´€éŒ„åˆå§‹åŒ–éç¨‹ï¼Œé€™æ¨£æ‰èƒ½è®“ä½œæ¥­ç³»çµ±æŠ“åˆ°éŒ¯èª¤è¨Šæ¯ã€‚ä»¥è®“ã€äº‹ä»¶æª¢è¦–å™¨ã€‘æŸ¥çœ‹éŒ¯èª¤è¨Šæ¯ã€‚
   Console.WriteLine($"{DateTime.Now:yyyy/MM/dd HH:mm:ss} Web host terminated unexpectedly!.\r\n{ex}");
   Log.Fatal(ex, "Web host terminated unexpectedly");
 }
