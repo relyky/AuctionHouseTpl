@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import TableWidget from './TableWidget';
+import CommandPanel from './CommandPanel';
 // Material-UI icons
 import StartIcon from '@mui/icons-material/NotStarted';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -24,6 +25,9 @@ export default function Demo01_AppForm() {
   return (
     <Container>
       <Typography variant='h3'>counterAtom: {counterValue}</Typography>
+
+      <Divider />
+      <CommandPanel />
 
       <Divider />
 
