@@ -172,6 +172,27 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     }
   }
 
+  /// <summary>
+  /// 謹用於拍賣現場【拍賣官檢選(變更)有效出價】時通知前端 UI 進行有關聯的刷新。
+  /// </summary>
+  public string NotifyUiBiddingEventUpdate()
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with
+      {
+        LastBiddingEventUpdDtm = DateTime.Now,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
   //public void PushBiddingEvent(BiddingEvent bidEvent)
   //{
   //  BroadcastBiddingEventBubble.Enqueue(bidEvent);

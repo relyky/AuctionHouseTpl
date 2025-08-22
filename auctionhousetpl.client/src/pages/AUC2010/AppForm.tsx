@@ -5,6 +5,7 @@ import PickCurLotPanel from "./PickCurLotPanel";
 import LockCurLotPanel from "./LockCurLotPanel";
 import CurLotPannel from "./CurLotPannel";
 import DetermineValidBid from "./DetermineValidBid";
+import CurLotBidWidget from "../AUC3010/CurLotBidWidget";
 import Swal from "sweetalert2";
 // icons
 import StreamIcon from '@mui/icons-material/RunCircle';
@@ -46,6 +47,10 @@ export default function AUC2010_AppForm() {
             <Typography variant='h4' textAlign='center'>{liveSt?.curBidPrice}<small> + {liveSt?.bidIncrement}</small></Typography>
           </Paper>
 
+          {liveSt && <CurLotBidWidget
+            lotNo={liveSt.curLotNo}
+            lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />}
+          
         </Stack>
         <Stack gap={1}>
           <DetermineValidBid liveSt={liveSt} />

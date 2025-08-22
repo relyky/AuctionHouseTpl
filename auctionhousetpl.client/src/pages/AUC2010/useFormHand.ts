@@ -15,9 +15,9 @@ export default function AUC2010_Handler() {
     }
   }, []);
 
-  const toggleBiddingEventValid = useCallback(async (bidOpenSn: number, biddingSn: number) => {
+  const toggleBiddingEventValid = useCallback(async (bid: IBiddingEvent) => {
     try {
-      const resp = await axios.post(`/api/Auction/ToggleBiddingEventValid/${bidOpenSn}/${biddingSn}`)
+      const resp = await axios.post(`/api/Auction/ToggleBiddingEventValid/${bid.lotNo}/${bid.bidOpenSn}/${bid.biddingSn}`)
       return resp.data as IBiddingEvent;
     } catch (err) {
       console.error('qryBiddingEvent FAIL!', { err });

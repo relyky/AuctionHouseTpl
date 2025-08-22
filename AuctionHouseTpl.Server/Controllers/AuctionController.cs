@@ -112,16 +112,18 @@ SELECT * FROM [BiddingEvent] WHERE BidOpenSn = @BidOpenSn;
     return Ok(infoList);
   }
 
-  [HttpPost("[action]/{BidOpenSn}/{BiddingSn}")]
-  public ActionResult<BiddingEvent> ToggleBiddingEventValid(int BidOpenSn, int BiddingSn)
+  [HttpPost("[action]/{LotNo}/{BidOpenSn}/{BiddingSn}")]
+  public ActionResult<BiddingEvent> ToggleBiddingEventValid(string LotNo, int BidOpenSn, int BiddingSn)
   {
     using var conn = DBHelper.AUCDB.Open();
     using var txn = conn.BeginTransaction();
 
-    var info = conn.GetEx<BiddingEvent>(new { BidOpenSn, BiddingSn }, txn);
+    var info = conn.GetEx<BiddingEvent>(new { BiddingSn, LotNo, BidOpenSn }, txn);
     info.IsValid = info.IsValid == "Y" ? "N" : "Y";
-    conn.UpdateEx<BiddingEvent>(info, new { BidOpenSn, BiddingSn }, txn);
+    conn.UpdateEx<BiddingEvent>(info, new { BiddingSn, LotNo, BidOpenSn }, txn);
     txn.Commit();
+
+    _liveSvc.NotifyUiBiddingEventUpdate();
 
     return Ok(info);
   }

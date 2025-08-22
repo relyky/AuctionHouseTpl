@@ -5,7 +5,7 @@ import useAxios from 'axios-hooks';
  * 現在拍品資訊
  */
 export default function CurLotWidget(props: {
-  lotNo: string;
+  lotNo: string
 }) {
   const [{ data: lot, loading, error }] = useAxios<ILot>({
     url: `/api/Auction/GetLot/${props.lotNo}`,

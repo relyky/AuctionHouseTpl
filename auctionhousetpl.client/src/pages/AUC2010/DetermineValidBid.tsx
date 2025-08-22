@@ -29,11 +29,11 @@ export default function DetermineValidBid(props: {
           刷新出價清單
         </Button>
       </Toolbar>
-      <List dense={false}>
+      <List dense>
         {bidList.map((bid) => (
-          <ListItem key={bid.biddingSn} disablePadding={true} secondaryAction={bid.isValid == 'Y' ? <CheckIcon color='primary' /> : <BlankIcon /> } >
+          <ListItem key={bid.biddingSn} disablePadding secondaryAction={bid.isValid == 'Y' ? <CheckIcon color='primary' /> : <BlankIcon /> } >
             <ListItemButton onClick={async () => {
-              const info = await handler.toggleBiddingEventValid(bid.bidOpenSn, bid.biddingSn)
+              const info = await handler.toggleBiddingEventValid(bid)
               if (!info) return;
               setBidList(bidList.map(b => b.biddingSn === info.biddingSn ? info : b))
             }}>

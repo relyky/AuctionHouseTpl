@@ -50,6 +50,12 @@ public record LiveAuctionStatus
   /// 這輪出價關閉時間:自動
   /// </summary>
   public DateTime? ThisBidCloseTime { get; init; } = null;
+
+  /// <summary>
+  /// 謹用於拍賣現場【拍賣官檢選(變更)有效出價】時通知前端 UI 進行有關聯的刷新。
+  /// 比如：廣播台的拍品有效出價清單。
+  /// </summary>
+  public DateTime? LastBiddingEventUpdDtm { get; init; }
 }
 
 public record BidMsg

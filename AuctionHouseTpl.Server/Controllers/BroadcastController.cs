@@ -85,7 +85,6 @@ public class BroadcastController(
   }
 
   [HttpPost("[action]/{baseBiddingSn}")]
-  [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
   public async Task<ActionResult<IEnumerable<BiddingEvent>>> QryBiddingEvent(int BaseBiddingSn)
   {
     //每次查詢只回傳 10 筆資料。
@@ -99,5 +98,24 @@ ORDER BY BiddingSn ASC
     var infoList = await conn.QueryAsync<BiddingEvent>(sql, new { BaseBiddingSn });
     return Ok(infoList);
   }
+
+  /// <summary>
+  /// 查詢拍品有效競價列表。
+  /// </summary>
+  [HttpPost("[action]/{LotNo}")]
+  public async Task<ActionResult<IEnumerable<BiddingEvent>>> QryLotValidBiddingList(string LotNo)
+  {
+    //每次查詢只回傳 10 筆資料。
+    string sql = """
+SELECT * FROM [BiddingEvent]
+WHERE LotNo = @LotNo
+AND IsValid = 'Y'
+""";
+
+    using var conn = await DBHelper.AUCDB.OpenAsync();
+    var infoList = await conn.QueryAsync<BiddingEvent>(sql, new { LotNo });
+    return Ok(infoList);
+  }
+
 
 }

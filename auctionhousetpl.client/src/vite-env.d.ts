@@ -51,6 +51,7 @@ interface ILiveAuctionStatus {
   bidOpenSn: number
   thisBidOpenTime?: string
   thisBidCloseTime?: string
+  lastBiddingEventUpdDtm?: string // ISO 8601 格式的時間字串
 }
 
 interface IBidMsg

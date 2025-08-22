@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Box, Container, LinearProgress, Typography } from "@mui/material";
+import { Alert, Box, Container, Grid, LinearProgress, Typography } from "@mui/material";
 import { toast } from "react-toastify";
 import { useBiddingEventStream, useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
 import CurLotWidget from "./CurLotWidget";
@@ -7,6 +7,7 @@ import StyledLockBadge from "./StyledLockBadge";
 // icons
 import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';
+import CurLotBidWidget from "./CurLotBidWidget";
 
 const emptyObject = {};
 
@@ -55,9 +56,16 @@ export default function AUC3010_AppForm() {
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 
-      <StyledLockBadge isLocked={liveSt.isLocked}>
-        <CurLotWidget lotNo={liveSt.curLotNo} />
-      </StyledLockBadge>
+      <Grid container>
+        <Grid size={6}>
+          <StyledLockBadge isLocked={liveSt.isLocked}>
+            <CurLotWidget lotNo={liveSt.curLotNo} />
+          </StyledLockBadge>
+        </Grid>
+        <Grid size={6}>
+          <CurLotBidWidget lotNo={liveSt.curLotNo} lastUpdDtm={liveSt.lastBiddingEventUpdDtm}  />
+        </Grid>
+      </Grid>
 
       <Typography variant='h5' textAlign='center'>出價金額<small> + 出價增額</small></Typography>
       <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
