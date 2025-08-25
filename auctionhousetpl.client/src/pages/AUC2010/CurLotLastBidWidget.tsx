@@ -1,34 +1,24 @@
-import { useCallback, useEffect, useMemo, useReducer } from "react";
-import { Alert, List, ListItem, ListItemButton, ListItemText, Paper, Typography, Box, Collapse, Button } from "@mui/material";
-import axios from "axios";
-import useAxios from "axios-hooks";
-import useFormHand from "./useFormHand";
-// icons
-import CheckIcon from '@mui/icons-material/Star';
-import BlankIcon from '@mui/icons-material/StarBorder';
+import { useCallback, useEffect, useMemo, useReducer } from 'react'
+import { Paper, Box, Typography, LinearProgress, Button, Collapse, Alert } from "@mui/material"
+import useAxios from 'axios-hooks'
+import useFormHand from './useFormHand';
 
-export default function CurLotValidBidWidget(props: {
+export default function CurLotLastBidWidget(props: {
   lotNo: string,
   lastUpdDtm?: string, // 上次變動時間。只是用來通知該刷新資料了
 }) {
   const handler = useFormHand()
   const [f_debug, toggleDebug] = useReducer(f => !f, false);
+
   const [{ data: bid, loading, error }, refetch] = useAxios<IBiddingEvent>({
-    url: `/api/Auction/GetLotLastValidBid/${props.lotNo}`,
+    url: `/api/Broadcast/GetLotLastValidBid/${props.lotNo}`,
     method: 'POST',
   });
 
-  /** 最高出價格式化 */
-  const formatBidPrice = useMemo(() => {
-    if (!bid) return ''
-
-    const formatted = new Intl.NumberFormat('zh-TW', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(bid.bidPrice); // "1,234,567.89"
-
-    return formatted;
-  }, [bid])
+  const [{ data: hammer, loading: loading2, error: error2 }, refetch2] = useAxios<IHammeredRecord>({
+    url: `/api/Broadcast/GetLotHammeredRecord/${props.lotNo}`,
+    method: 'POST',
+  });
 
   const handleHammer = useCallback(async (act: 'sold' | 'unsold') => {
     if (!bid) return;
@@ -37,31 +27,78 @@ export default function CurLotValidBidWidget(props: {
 
   useEffect(() => {
     refetch()
+    refetch2()
   }, [props.lastUpdDtm])
 
-  if (!bid) {
-    return <Alert sx={{ mx: 3, my: 6 }}>
-      無資料。
-    </Alert>
-  }
+  /** 最高出價格式化 */
+  const formatBidPrice = useMemo(() => {
+    if (hammer && hammer.bidResult === 'Hammered') {
+      return new Intl.NumberFormat('zh-TW', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(hammer.hammerPrice); // "1,234,567"
 
+    } else if (bid) {
+      return new Intl.NumberFormat('zh-TW', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(bid.bidPrice); // "1,234,567"
+
+    } else {
+      return ''
+    }
+  }, [bid, hammer])
+
+  // render
+  const renderHammered = Boolean(hammer)
+  const renderLastBid = Boolean(bid) && !Boolean(hammer)
+  const renderNoBid = !Boolean(bid) && !Boolean(hammer)
   return (
     <Paper sx={{ p: 2 }}>
       <Typography variant='subtitle1'>拍品最高出價</Typography>
+      {(loading || loading2) && <LinearProgress color='info' />}
+      {error && <Alert color='error'>{error.message}</Alert>}
+      {error2 && <Alert color='error'>{error2.message}</Alert>}
 
-      <Typography variant='h2' textAlign='center'>
-        {formatBidPrice}
-      </Typography>
+      {renderHammered &&
+        <Box>
+          <Typography variant='h2' textAlign='center'>
+            {formatBidPrice}
+          </Typography>
+          <Box typography='h3' textAlign='center'>
+            {hammer?.bidResult === 'Hammered' ? '落槌成交'
+              : hammer?.bidResult === 'Passed' ? '流標'
+                : hammer?.bidResult}
+          </Box>
+        </Box>}
 
-      <Box display='flex' justifyContent='center' gap={1} >
-        <Button size='large' variant='outlined' onClick={() => handleHammer('sold')}>落槌成交</Button>
-        <Button size='large' variant='outlined' onClick={() => handleHammer('unsold')}>流標</Button>
-      </Box>
+      {renderLastBid &&
+        <Box>
+          <Typography variant='h2' textAlign='center'>
+            {formatBidPrice}
+          </Typography>
+          <Box display='flex' justifyContent='center' gap={1}>
+            <Button onClick={() => handleHammer('sold')} variant='outlined' size='large'>落槌成交</Button>
+            <Button onClick={() => handleHammer('unsold')} variant='outlined' size='large'>流標</Button>
+          </Box>
+        </Box>}
+
+      {renderNoBid &&
+        <Box>
+          <Typography variant='h5' textAlign='center'>
+            尚無出價
+          </Typography>
+          <Box typography='h3' textAlign='center'>
+            <Button onClick={() => handleHammer('unsold')} variant='outlined' size='large'>流標</Button>
+          </Box>
+        </Box>}
+
 
       <Button size='small' onClick={toggleDebug}>for debug</Button>
       <Collapse in={f_debug}>
         <Typography variant='subtitle2' color='text.secondary'>lastUpdDtm: {props?.lastUpdDtm}</Typography>
-        <pre>{JSON.stringify(bid, null, ' ')}</pre>
+        <pre>hammer: {JSON.stringify(hammer, null, ' ')}</pre>
+        <pre>bid: {JSON.stringify(bid, null, ' ')}</pre>
       </Collapse>
     </Paper>
   )

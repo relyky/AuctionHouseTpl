@@ -27,7 +27,7 @@ export default function CurLotValidBidWidget(props: {
   return (
     <Paper sx={{ p: 2 }}>
       <Typography variant='subtitle1'>拍品有效出價</Typography>
-      <Typography variant='subtitle2' color='text.secondary'>lastUpdDtm: {props?.lastUpdDtm}</Typography>
+      {/*<Typography variant='subtitle2' color='text.secondary'>lastUpdDtm: {props?.lastUpdDtm}</Typography>*/}
 
       <List dense>
         {bidList.map((bid) => (

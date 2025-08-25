@@ -49,19 +49,19 @@ function CurLotWidget(props: {
           <Table size='small'>
             <TableBody>
               <TableRow>
-                <TableCell>highEstimate</TableCell>
+                <TableCell>最高估值</TableCell>
                 <TableCell>{lot?.highEstimate}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>lowEstimate</TableCell>
+                <TableCell>最低估值</TableCell>
                 <TableCell>{lot?.lowEstimate}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>reservePrice</TableCell>
+                <TableCell>保留價</TableCell>
                 <TableCell>{lot?.reservePrice}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>startPrice</TableCell>
+                <TableCell>起價</TableCell>
                 <TableCell>{lot?.startPrice}</TableCell>
               </TableRow>
               {/* <TableRow>

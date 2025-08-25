@@ -45,7 +45,7 @@ interface ILiveAuctionStatus {
   rowversion: number
   curLotNo: string
   curBidPrice: number
-  bidIncrement: number 
+  bidIncrement: number
   isLocked: boolean
   isBidOpen: boolean
   bidOpenSn: number
@@ -54,8 +54,7 @@ interface ILiveAuctionStatus {
   lastBiddingEventUpdDtm?: string // ISO 8601 格式的時間字串
 }
 
-interface IBidMsg
-{
+interface IBidMsg {
   lotNo: string
   bidderNo: string
   bidPrice: number
@@ -70,4 +69,13 @@ interface IBiddingEvent {
   isValid: 'Y' | 'N'
   bidOpenSn: number
   bidTimestamp: string // ISO 8601 格式的時間字串
+}
+
+interface IHammeredRecord {
+  lotNo: string
+  bidResult: string
+  winnerNo: string
+  hammerPrice: number
+  biddingSn: number
+  hammerTime: string // ISO 8601 格式的時間字串
 }

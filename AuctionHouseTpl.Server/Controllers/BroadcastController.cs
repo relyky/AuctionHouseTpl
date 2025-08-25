@@ -117,5 +117,37 @@ AND IsValid = 'Y'
     return Ok(infoList);
   }
 
+  /// <summary>
+  /// 取最後認可的有效出價。GetLotLastValidBid
+  /// </summary>
+  [HttpPost("[action]/{LotNo}")]
+  public async Task<ActionResult<BiddingEvent?>> GetLotLastValidBid(string LotNo)
+  {
+    string sql = """
+SELECT TOP 1 * FROM [BiddingEvent]
+WHERE LotNo = @LotNo
+AND IsValid = 'Y'
+ORDER BY BiddingSn DESC
+""";
 
+    using var conn = await DBHelper.AUCDB.OpenAsync();
+    var info = await conn.QueryFirstOrDefaultAsync<BiddingEvent>(sql, new { LotNo });
+    return Ok(info);
+  }
+
+  /// <summary>
+  /// 取最後認可的有效出價。GetLotLastValidBid
+  /// </summary>
+  [HttpPost("[action]/{LotNo}")]
+  public async Task<ActionResult<HammeredRecord?>> GetLotHammeredRecord(string LotNo)
+  {
+    string sql = """
+SELECT TOP 1 * FROM [HammeredRecord]
+WHERE LotNo = @LotNo
+""";
+
+    using var conn = await DBHelper.AUCDB.OpenAsync();
+    var info = await conn.QueryFirstOrDefaultAsync<HammeredRecord>(sql, new { LotNo });
+    return Ok(info);
+  }
 }

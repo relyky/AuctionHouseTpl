@@ -26,7 +26,7 @@ export default function DetermineValidBid(props: {
           const bidList = await handler.qryBiddingEvent(liveSt)
           setBidList(bidList)
         }} color="primary">
-          刷新出價清單
+          {`刷新第${liveSt.bidOpenSn}輪出價清單`}
         </Button>
       </Toolbar>
       <List dense>

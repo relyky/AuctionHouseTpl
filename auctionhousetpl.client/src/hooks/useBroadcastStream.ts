@@ -218,7 +218,7 @@ async function qryBiddingEvent(baseBiddingSn: number) {
  * 拉訊息事件處理函式。
  */
 export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
-  : [f_pumping: boolean, baseBiddingSn: number] {
+  : [f_pumping: boolean, baseBiddingSn: number, resetBaseState: () => void] {
   const [{ baseBiddingSn }, setBaseBiddingSn] = useAtom(baseBiddingSnAtom)
   console.log('baseBiddingSnAtom', baseBiddingSn)
   const [f_pumping, setPumping] = useState<boolean>(false);
@@ -237,6 +237,10 @@ export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
 
     return lastBiddingSn; // 返回最新的 biddingSn
   }, [notifier]);
+
+  const resetBaseState = useCallback(() => {
+    setBaseBiddingSn({ baseBiddingSn: 0 });
+  }, [setBaseBiddingSn])
 
   useEffect(() => {
     /**
@@ -266,5 +270,5 @@ export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
     }, 1000); // 等待 1 秒後啟動。
   }, []);
 
-  return [f_pumping, baseBiddingSn]
+  return [f_pumping, baseBiddingSn, resetBaseState]
 }

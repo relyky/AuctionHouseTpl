@@ -115,35 +115,30 @@ SELECT * FROM [BiddingEvent] WHERE BidOpenSn = @BidOpenSn;
   [HttpPost("[action]/{LotNo}/{BidOpenSn}/{BiddingSn}")]
   public ActionResult<BiddingEvent> ToggleBiddingEventValid(string LotNo, int BidOpenSn, int BiddingSn)
   {
+    string sql = """
+SELECT COUNT(*)
+  FROM [BiddingEvent]
+  WHERE BidOpenSn = @BidOpenSn
+    AND IsValid = 'Y'
+""";
+
     using var conn = DBHelper.AUCDB.Open();
     using var txn = conn.BeginTransaction();
 
+    int validCount = conn.ExecuteScalar<int>(sql, new { BidOpenSn }, txn);
+
     var info = conn.GetEx<BiddingEvent>(new { BiddingSn, LotNo, BidOpenSn }, txn);
     info.IsValid = info.IsValid == "Y" ? "N" : "Y";
+
+    // 同一輪開啟的競價只能一筆有效。
+    if (info.IsValid == "Y" && validCount > 0)
+      return BadRequest("同一輪競價只能一筆有效。");
+
     conn.UpdateEx<BiddingEvent>(info, new { BiddingSn, LotNo, BidOpenSn }, txn);
     txn.Commit();
 
     _liveSvc.NotifyUiBiddingEventUpdate();
 
-    return Ok(info);
-  }
-
-  /// <summary>
-  /// 取最後認可的有效出價。GetLotLastValidBid
-  /// </summary>
-  [HttpPost("[action]/{LotNo}")]
-  public ActionResult<BiddingEvent?> GetLotLastValidBid(string LotNo)
-  {
-    //每次查詢只回傳 10 筆資料。
-    string sql = """
-SELECT TOP 1 * FROM [BiddingEvent]
-WHERE LotNo = @LotNo
-AND IsValid = 'Y'
-ORDER BY BiddingSn DESC
-""";
-
-    using var conn = DBHelper.AUCDB.Open();
-    var info = conn.QueryFirstOrDefault<BiddingEvent>(sql, new { LotNo });
     return Ok(info);
   }
 
@@ -170,6 +165,8 @@ ORDER BY BiddingSn DESC
 
     conn.InsertEx<HammeredRecord>(hammer, txn);
     txn.Commit();
+
+    _liveSvc.NotifyUiBiddingEventUpdate();
 
     return Ok("SUCCESS");
   }
