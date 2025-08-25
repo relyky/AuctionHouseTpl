@@ -26,9 +26,23 @@ export default function AUC2010_Handler() {
     }
   }, []);
 
+  const hammerBiddingEvent = useCallback(async (bid: IBiddingEvent, act: string) => {
+    try {
+      const resp = await axios.post(`/api/Auction/HammerBiddingEvent/${bid.lotNo}/${bid.bidOpenSn}/${bid.biddingSn}?act=${act}`)
+      const msg = resp.data as string;
+      if (msg === 'SUCCESS')
+        Swal.fire('執行成功。', msg, 'success');
+      else
+        Swal.fire('執行失敗。', msg, 'warning');
+    } catch (err) {
+      console.error('hammerBiddingEvent FAIL!', { err });
+      Swal.fire('執行失敗', (err as Error).message, 'error');
+    }
+  }, [])
+
   // 回傳 handlers
   return useMemo(() =>
-    ({ qryBiddingEvent, toggleBiddingEventValid }),
-    [qryBiddingEvent, toggleBiddingEventValid]
+    ({ qryBiddingEvent, toggleBiddingEventValid, hammerBiddingEvent }),
+    [qryBiddingEvent, toggleBiddingEventValid, hammerBiddingEvent]
   );
 }

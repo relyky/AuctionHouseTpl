@@ -127,4 +127,50 @@ SELECT * FROM [BiddingEvent] WHERE BidOpenSn = @BidOpenSn;
 
     return Ok(info);
   }
+
+  /// <summary>
+  /// 取最後認可的有效出價。GetLotLastValidBid
+  /// </summary>
+  [HttpPost("[action]/{LotNo}")]
+  public ActionResult<BiddingEvent?> GetLotLastValidBid(string LotNo)
+  {
+    //每次查詢只回傳 10 筆資料。
+    string sql = """
+SELECT TOP 1 * FROM [BiddingEvent]
+WHERE LotNo = @LotNo
+AND IsValid = 'Y'
+ORDER BY BiddingSn DESC
+""";
+
+    using var conn = DBHelper.AUCDB.Open();
+    var info = conn.QueryFirstOrDefault<BiddingEvent>(sql, new { LotNo });
+    return Ok(info);
+  }
+
+  [HttpPost("[action]/{LotNo}/{BidOpenSn}/{BiddingSn}")]
+  public ActionResult<string> HammerBiddingEvent(string LotNo, int BidOpenSn, int BiddingSn, [FromQuery] string act)
+  {
+    if (act != "sold" && act != "unsold") return BadRequest("格式錯誤！");
+
+    using var conn = DBHelper.AUCDB.Open();
+    using var txn = conn.BeginTransaction();
+
+    var bid = conn.GetEx<BiddingEvent>(new { BiddingSn, LotNo, BidOpenSn, IsValid = "Y" }, txn);
+    if(bid == null) return BadRequest("查無相應出價！");
+
+    var hammer = new HammeredRecord
+    {
+      LotNo = bid.LotNo,
+      BidResult = act == "sold" ? "Hammered" : "Passed",
+      WinnerNo = act == "sold" ? bid.BidderNo : string.Empty,
+      HammerPrice = act == "sold" ? bid.BidPrice : null,
+      BiddingSn = act == "sold" ? bid.BiddingSn : null,
+      HammerTime = DateTime.Now,
+    };
+
+    conn.InsertEx<HammeredRecord>(hammer, txn);
+    txn.Commit();
+
+    return Ok("SUCCESS");
+  }
 }

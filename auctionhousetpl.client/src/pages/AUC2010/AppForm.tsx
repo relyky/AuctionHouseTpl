@@ -9,6 +9,7 @@ import CurLotBidWidget from "../AUC3010/CurLotBidWidget";
 import Swal from "sweetalert2";
 // icons
 import StreamIcon from '@mui/icons-material/RunCircle';
+import CurLotLastBidWidget from "./CurLotLastBidWidget";
 
 /**
  * 拍賣面板
@@ -41,18 +42,24 @@ export default function AUC2010_AppForm() {
         <Stack gap={1}>
           <CurLotPannel liveSt={liveSt} />
 
-          {/* 現在出價金額 */}
-          <Paper sx={{ p: 2 }}>
-            <Typography variant='subtitle1' textAlign='center'>出價金額 + 出價增額</Typography>
-            <Typography variant='h4' textAlign='center'>{liveSt?.curBidPrice}<small> + {liveSt?.bidIncrement}</small></Typography>
-          </Paper>
+          {/* 拍品最高出價 */}
+          {liveSt && <CurLotLastBidWidget
+            lotNo={liveSt.curLotNo}
+            lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />}
 
+          {/* 拍品有效出價 */}
           {liveSt && <CurLotBidWidget
             lotNo={liveSt.curLotNo}
             lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />}
           
         </Stack>
         <Stack gap={1}>
+          {/* 現在出價金額 */}
+          <Paper sx={{ p: 2 }}>
+            <Typography variant='subtitle1' textAlign='center'>出價金額 + 出價增額</Typography>
+            <Typography variant='h4' textAlign='center'>{liveSt?.curBidPrice}<small> + {liveSt?.bidIncrement}</small></Typography>
+          </Paper>
+
           <DetermineValidBid liveSt={liveSt} />
         </Stack>
       </Box>
