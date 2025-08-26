@@ -57,6 +57,7 @@ interface ILiveAuctionStatus {
   bidIncrement: number
   isLocked: boolean
   isBidOpen: boolean
+  isHammered: boolean
   bidOpenSn: number
   thisBidOpenTime?: string
   thisBidCloseTime?: string

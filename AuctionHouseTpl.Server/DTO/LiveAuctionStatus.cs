@@ -59,6 +59,11 @@ public record LiveAuctionStatus
   public Boolean IsBidOpen { get; init; } = false;
 
   /// <summary>
+  /// 已落槌成交(或流標)
+  /// </summary>
+  public Boolean IsHammered { get; init; } = false;
+
+  /// <summary>
   /// 競標開啟
   /// </summary>
   public int BidOpenSn { get; init; } = 0;

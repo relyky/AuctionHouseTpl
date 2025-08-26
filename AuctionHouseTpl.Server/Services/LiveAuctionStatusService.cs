@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Vista.DB.Schema;
+using Vista.DbPanda;
 
 namespace AuctionHouseTpl.Server.Services;
 
@@ -54,11 +55,19 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   {
     lock (_lock)
     {
+      // validation
       if (_status?.IsLocked ?? false) return;
 
+      // 取得是否已落槌
+      using var conn = Vista.DB.DBHelper.AUCDB.Open();
+      var info = conn.GetEx<HammeredRecord>(new { LotNo = lotNo });
+      Boolean IsHammered = (info != null);
+
+      // GO
       _status = new LiveAuctionStatus
       {
         CurLotNo = lotNo,
+        IsHammered = IsHammered,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
     }

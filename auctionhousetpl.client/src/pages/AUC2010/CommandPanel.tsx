@@ -49,6 +49,8 @@ const Step1Widget: FC<{
     axios.post(`/api/Auction/LockLotForBidding`)
   })
 
+  const lockDisabled = (liveSt?.isHammered ?? true);
+
   // to render
   if (loading) {
     return <Skeleton variant="rectangular" width="100%" height={56} />
@@ -82,7 +84,7 @@ const Step1Widget: FC<{
             }}
           />
 
-          <Button onClick={handleLockCurLot}>鎖定拍品</Button>
+          <Button onClick={handleLockCurLot} disabled={lockDisabled}>鎖定拍品</Button>
         </Stack>
       </Paper>
     </GrowTransition>
