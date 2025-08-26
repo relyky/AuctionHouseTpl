@@ -10,6 +10,7 @@ import Swal from "sweetalert2";
 // icons
 import StreamIcon from '@mui/icons-material/RunCircle';
 import CurLotLastBidWidget from "./CurLotLastBidWidget";
+import CommandPanel from "./CommandPanel";
 
 /**
  * 拍賣面板
@@ -28,6 +29,8 @@ export default function AUC2010_AppForm() {
         <StreamIcon color={f_streaming ? 'primary' : 'disabled'} titleAccess='拍品推送' />
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
+
+      <CommandPanel />
 
       <Grid container spacing={1} sx={{ mb: 1 }}>
         <Grid size={4} >
