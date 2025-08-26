@@ -115,6 +115,27 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   }
 
   /// <summary>
+  /// 設定起拍金增/現在出價。
+  /// </summary>
+  public string SetCurBidPrice(decimal curBidPrice)
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with
+      {
+        CurBidPrice = curBidPrice,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
+  /// <summary>
   /// 設定出價增額/一刀增額。
   /// </summary>
   public string SetBidIncrement(decimal bidInc)
@@ -217,7 +238,6 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
         BidIncrement = 0m,
         IsLocked = false,
         IsBidOpen = false,
-        BidOpenSn = 0, // 真正的值在 _bidOpenSnCounter
         Step = StepEnum.Step1_PickLot,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
@@ -247,6 +267,25 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     }
   }
 
+  /// <summary>
+  /// 準備下一輪競價。設定下一輪的一的增額。
+  /// </summary>
+  public string PrepareNextBidding()
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
 
+      // GO
+      _status = _status with
+      {
+        Step = StepEnum.Step2A_IncPrice,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
 }
 

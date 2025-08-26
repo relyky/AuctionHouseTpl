@@ -44,7 +44,7 @@ export default function AUC2010_AppForm() {
         <Stack gap={1}>
           {/* 現在出價金額 */}
           <Paper sx={{ p: 2 }}>
-            <Typography variant='subtitle1' textAlign='center'>出價金額 + 出價增額</Typography>
+            <Typography variant='subtitle1' textAlign='center'>出價金額 + 一刀增額</Typography>
             <Typography variant='h4' textAlign='center'>{liveSt?.curBidPrice}<small> + {liveSt?.bidIncrement}</small></Typography>
           </Paper>
 

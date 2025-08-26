@@ -5,6 +5,7 @@ import GrowTransition from '@mui/material/Grow';
 import useAxios from 'axios-hooks';
 import axios from 'axios';
 import BidIncSetupWidget from './BidIncSetupWidget';
+import BidStartSetupWidget from './BidStartSetupWidget';
 import useFormHand from './useFormHand';
 //import { StepEnum } from './stepenum';
 
@@ -21,24 +22,24 @@ type SetStepFunc = React.Dispatch<React.SetStateAction<StepEnum>>
 export default function CommandPanel(props: {
   liveSt?: ILiveAuctionStatus
 }) {
-  const [_, setStep] = useState<StepEnum>('Step1_PickLot');  // 預計移除
+  const { liveSt } = props
   const step = props.liveSt?.step ?? 'Step1_PickLot'
 
   return (
     <Box mb={1}>
-      {step === 'Step1_PickLot' && <Step1Widget liveSt={props.liveSt} />}
-      {step === 'Step2_StartPrice' && <Step2Widget setStep={setStep} liveSt={props.liveSt} />}
-      {step === 'Step2A_IncPrice' && <Step2AWidget setStep={setStep} />}
-      {step === 'Step3_Bidding' && <Step3Widget setStep={setStep} />}
-      {step === 'Step4_CheckBid' && <Step4Widget liveSt={props.liveSt} />}
-      {step === 'Step5_Hammer' && <Step5Widget setStep={setStep} />}
+      {step === 'Step1_PickLot' && <Step1Widget liveSt={liveSt} />}
+      {step === 'Step2_StartPrice' && <Step2Widget liveSt={liveSt} />}
+      {step === 'Step2A_IncPrice' && <Step2AWidget liveSt={liveSt} />}
+      {step === 'Step3_Bidding' && <Step3Widget liveSt={liveSt} />}
+      {step === 'Step4_CheckBid' && <Step4Widget liveSt={liveSt} />}
+      {step === 'Step5_Hammer' && <Step5Widget liveSt={liveSt} />}
     </Box>
   )
 }
 
 //--- 以下為輔助元件 ---
 const Step1Widget: FC<{
-  liveSt?: ILiveAuctionStatus
+  liveSt?: ILiveAuctionStatus,
 }> = ({ liveSt }) => {
   const [curProfile, setCurProfile] = useState<ILotProfile | null>(null)
   const [{ data: profileList = [], loading, error }] = useAxios({
@@ -94,8 +95,7 @@ const Step1Widget: FC<{
 
 const Step2Widget: FC<{
   liveSt?: ILiveAuctionStatus,
-  setStep: SetStepFunc,
-}> = ({ liveSt, setStep }) => {
+}> = ({ liveSt }) => {
 
   const handleUnlockCurLot = useEventCallback(async () => {
     // 解鎖後才可變更拍品。
@@ -114,7 +114,10 @@ const Step2Widget: FC<{
         <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
           <Button onClick={handleUnlockCurLot}>上一步</Button>
 
-          {/*<OutlinedInput placeholder='起拍金額' />*/}
+          {/*<OutlinedInput placeholder='一刀增額' /> */}
+          {liveSt && <BidStartSetupWidget liveSt={liveSt} />}
+
+          {/*<OutlinedInput placeholder='E 起拍金額' />*/}
           <BidIncSetupWidget />
 
           <Button onClick={handleStartLotBidding}>開始競價</Button>
@@ -125,8 +128,8 @@ const Step2Widget: FC<{
 }
 
 const Step3Widget: FC<{
-  setStep: SetStepFunc,
-}> = ({ setStep }) => {
+  liveSt?: ILiveAuctionStatus,
+}> = ({ liveSt }) => {
 
   const handleStopLotBidding = useEventCallback(async () => {
     // 停止競價。
@@ -147,9 +150,14 @@ const Step3Widget: FC<{
 }
 
 const Step4Widget: FC<{
-  liveSt?: ILiveAuctionStatus
+  liveSt?: ILiveAuctionStatus,
 }> = ({ liveSt }) => {
   const handler = useFormHand()
+
+  const handleNextBidding = useEventCallback(async () => {
+    // 下一拍品。
+    await axios.post(`/api/Auction/PrepareNextBidding`)
+  })
 
   return (
     <GrowTransition in>
@@ -157,8 +165,8 @@ const Step4Widget: FC<{
         <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 4 檢選有效出出價</Typography>
         <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
           <Button /* onClick={() => setStep('Step5_Hammer')} */ disabled >落槌成交</Button>
-          <Button onClick={()=>handler.hammerLotPassed(liveSt?.curLotNo!)}>流標</Button>
-          <Button /* onClick={() => setStep('Step2A_IncPrice')}  */>下一輪競價</Button>
+          <Button onClick={() => handler.hammerLotPassed(liveSt?.curLotNo!)}>流標</Button>
+          <Button onClick={handleNextBidding}>下一輪競價</Button>
         </Stack>
       </Paper>
     </GrowTransition>
@@ -166,8 +174,8 @@ const Step4Widget: FC<{
 }
 
 const Step5Widget: FC<{
-  setStep: SetStepFunc,
-}> = ({ setStep }) => {
+  liveSt?: ILiveAuctionStatus,
+}> = ({ liveSt }) => {
 
   const handleNextLotForBidding = useEventCallback(async () => {
     // 下一拍品。
@@ -188,15 +196,25 @@ const Step5Widget: FC<{
 
 
 const Step2AWidget: FC<{
-  setStep: SetStepFunc,
-}> = ({ setStep }) => (
-  <GrowTransition in>
-    <Paper sx={{ p: 1 }}>
-      <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 2A 準備下一輪競價</Typography>
-      <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
-        <OutlinedInput placeholder='一刀增額' />
-        <Button onClick={() => setStep('Step3_Bidding')}>開啟競價</Button>
-      </Stack>
-    </Paper>
-  </GrowTransition>
-)
+  liveSt?: ILiveAuctionStatus,
+}> = ({ liveSt }) => {
+  const handleStartLotBidding = useEventCallback(async () => {
+    // 開始競價。
+    await axios.post(`/api/Auction/StartBidding`,)
+  })
+
+  return (
+    <GrowTransition in>
+      <Paper sx={{ p: 1 }}>
+        <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 2A 準備下一輪競價</Typography>
+        <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
+
+          {/*<OutlinedInput placeholder='一刀增額' /> */}
+          <BidIncSetupWidget />
+
+          <Button onClick={handleStartLotBidding}>開始競價</Button>
+        </Stack>
+      </Paper>
+    </GrowTransition>
+  )
+}

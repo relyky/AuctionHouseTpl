@@ -73,6 +73,16 @@ public class AuctionController(
   }
 
   [HttpPost("[action]")]
+  public ActionResult<string> SetCurBidPrice([FromForm] decimal curBidPrice)
+  {
+    string msg = _liveSvc.SetCurBidPrice(curBidPrice);
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
+  }
+
+  [HttpPost("[action]")]
   public ActionResult<string> SetBidIncrement([FromForm] decimal bidInc)
   {
     string msg = _liveSvc.SetBidIncrement(bidInc);
@@ -203,6 +213,16 @@ SELECT COUNT(*)
   public ActionResult<string> NextLotForBidding()
   {
     string msg = _liveSvc.NextLotForBidding();
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
+  }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> PrepareNextBidding()
+  {
+    string msg = _liveSvc.PrepareNextBidding();
 
     //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
     if (msg != "SUCCESS") return BadRequest(msg);
