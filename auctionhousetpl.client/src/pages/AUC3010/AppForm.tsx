@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router';
-import { Alert, Box, Button, Container, LinearProgress, Stack, Toolbar, Typography } from "@mui/material";
+import { Alert, Box, Button, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
 import { toast } from "react-toastify";
 import CurLotHighestBidPanel from "./CurLotHighestBidPanel";
@@ -50,16 +50,22 @@ export default function AUC3010_AppForm() {
 
       <Box display='flex' gap={1}>
         <Stack gap={1}>
+          {/* 拍品資訊 */}
           <CurLotPanel liveSt={liveSt} />
-        </Stack>
-        <Stack gap={1}>
+          {/* 拍品最高出價 */}
           <CurLotHighestBidPanel liveSt={liveSt} />
+          {/* 拍品有效出價 */}
           <CurLotValidBidPanel liveSt={liveSt} />
         </Stack>
-      </Box>
+        <Stack gap={1}>
+          {/* 現在出價金額 */}
+          <Paper sx={{ p: 2 }}>
+            <Typography variant='h5' textAlign='center'>出價金額<small> + 出價增額</small></Typography>
+            <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
+          </Paper>
 
-      <Typography variant='h5' textAlign='center'>出價金額<small> + 出價增額</small></Typography>
-      <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
+        </Stack>
+      </Box>
 
       {liveSt.isBidOpen && <Box typography='h2' textAlign='center' color='primary.main'>開始競標</Box>}
 

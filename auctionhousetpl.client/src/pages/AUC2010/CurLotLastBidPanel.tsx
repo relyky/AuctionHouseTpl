@@ -113,11 +113,7 @@ function CurLotLastBidWidget(props: {
           <Typography variant='h5' textAlign='center'>
             尚無出價
           </Typography>
-          <Box typography='h3' textAlign='center'>
-            <Button onClick={() => handleHammer('unsold')} variant='outlined' size='large'>流標</Button>
-          </Box>
         </Box>}
-
 
       <Button size='small' onClick={toggleDebug}>for debug</Button>
       <Collapse in={f_debug}>

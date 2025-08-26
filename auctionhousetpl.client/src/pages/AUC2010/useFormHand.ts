@@ -20,7 +20,7 @@ export default function AUC2010_Handler() {
       const resp = await axios.post(`/api/Auction/ToggleBiddingEventValid/${bid.lotNo}/${bid.bidOpenSn}/${bid.biddingSn}`)
       return resp.data as IBiddingEvent;
     } catch (err) {
-      console.error('qryBiddingEvent FAIL!', { err });
+      console.error('toggleBiddingEventValid FAIL!', { err });
       Swal.fire('執行失敗', (err as Error).message, 'error');
       return null;
     }
@@ -40,9 +40,23 @@ export default function AUC2010_Handler() {
     }
   }, [])
 
+  const hammerLotPassed = useCallback(async (lotNo: string) => {
+    try {
+      const resp = await axios.post(`/api/Auction/HammerLotPassed/${lotNo}`)
+      const msg = resp.data as string;
+      if (msg === 'SUCCESS')
+        Swal.fire('執行成功。', msg, 'success');
+      else
+        Swal.fire('執行失敗。', msg, 'warning');
+    } catch (err) {
+      console.error('hammerLotPassed FAIL!', { err });
+      Swal.fire('執行失敗', (err as Error).message, 'error');
+    }
+  }, [])
+
   // 回傳 handlers
   return useMemo(() =>
-    ({ qryBiddingEvent, toggleBiddingEventValid, hammerBiddingEvent }),
-    [qryBiddingEvent, toggleBiddingEventValid, hammerBiddingEvent]
+    ({ qryBiddingEvent, toggleBiddingEventValid, hammerBiddingEvent, hammerLotPassed }),
+    [qryBiddingEvent, toggleBiddingEventValid, hammerBiddingEvent, hammerLotPassed]
   );
 }

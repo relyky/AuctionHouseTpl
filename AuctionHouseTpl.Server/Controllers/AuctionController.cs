@@ -174,6 +174,31 @@ SELECT COUNT(*)
     return Ok("SUCCESS");
   }
 
+  [HttpPost("[action]/{LotNo}")]
+  public ActionResult<string> HammerLotPassed(string LotNo)
+  {
+    using var conn = DBHelper.AUCDB.Open();
+    using var txn = conn.BeginTransaction();
+
+    var hammer = new HammeredRecord
+    {
+      LotNo = LotNo,
+      BidResult = "Passed",
+      WinnerNo = null!,
+      HammerPrice = null,
+      BiddingSn = null,
+      HammerTime = DateTime.Now,
+    };
+
+    conn.InsertEx<HammeredRecord>(hammer, txn);
+    txn.Commit();
+
+    _liveSvc.UpdateHammered();
+    //_liveSvc.NotifyUiBiddingEventUpdate();
+
+    return Ok("SUCCESS");
+  }
+
   [HttpPost("[action]")]
   public ActionResult<string> NextLotForBidding()
   {

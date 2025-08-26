@@ -5,6 +5,7 @@ import GrowTransition from '@mui/material/Grow';
 import useAxios from 'axios-hooks';
 import axios from 'axios';
 import BidIncSetupWidget from './BidIncSetupWidget';
+import useFormHand from './useFormHand';
 //import { StepEnum } from './stepenum';
 
 type StepEnum =
@@ -29,7 +30,7 @@ export default function CommandPanel(props: {
       {step === 'Step2_StartPrice' && <Step2Widget setStep={setStep} liveSt={props.liveSt} />}
       {step === 'Step2A_IncPrice' && <Step2AWidget setStep={setStep} />}
       {step === 'Step3_Bidding' && <Step3Widget setStep={setStep} />}
-      {step === 'Step4_CheckBid' && <Step4Widget setStep={setStep} />}
+      {step === 'Step4_CheckBid' && <Step4Widget liveSt={props.liveSt} />}
       {step === 'Step5_Hammer' && <Step5Widget setStep={setStep} />}
     </Box>
   )
@@ -146,19 +147,23 @@ const Step3Widget: FC<{
 }
 
 const Step4Widget: FC<{
-  setStep: SetStepFunc,
-}> = ({ setStep }) => (
-  <GrowTransition in>
-    <Paper sx={{ p: 1 }}>
-      <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 4 檢選有效出出價</Typography>
-      <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
-        <Button onClick={() => setStep('Step5_Hammer')}>落槌成交</Button>
-        <Button onClick={() => setStep('Step5_Hammer')}>流標</Button>
-        <Button onClick={() => setStep('Step2A_IncPrice')}>下一輪競價</Button>
-      </Stack>
-    </Paper>
-  </GrowTransition>
-)
+  liveSt?: ILiveAuctionStatus
+}> = ({ liveSt }) => {
+  const handler = useFormHand()
+
+  return (
+    <GrowTransition in>
+      <Paper sx={{ p: 1 }}>
+        <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 4 檢選有效出出價</Typography>
+        <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
+          <Button /* onClick={() => setStep('Step5_Hammer')} */ disabled >落槌成交</Button>
+          <Button onClick={()=>handler.hammerLotPassed(liveSt?.curLotNo!)}>流標</Button>
+          <Button /* onClick={() => setStep('Step2A_IncPrice')}  */>下一輪競價</Button>
+        </Stack>
+      </Paper>
+    </GrowTransition>
+  )
+}
 
 const Step5Widget: FC<{
   setStep: SetStepFunc,
