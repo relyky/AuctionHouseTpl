@@ -1,4 +1,24 @@
-﻿namespace AuctionHouseTpl.Server.DTO;
+﻿using System.Runtime.Serialization;
+
+namespace AuctionHouseTpl.Server.DTO;
+
+//type StepEnum =
+//  'Step1_PickLot' |
+//  'Step2_StartPrice' |
+//  'Step2A_IncPrice' |
+//  'Step3_Bidding' |
+//  'Step4_CheckBid' |
+//  'Step5_Hammer';
+
+public enum StepEnum
+{
+  Step1_PickLot = 1,
+  Step2_StartPrice,
+  Step2A_IncPrice,
+  Step3_Bidding,
+  Step4_CheckBid,
+  Step5_Hammer
+}
 
 /// <summary>
 /// 現場拍賣狀態資訊。
@@ -9,22 +29,24 @@ public record LiveAuctionStatus
   /// 內部控版次。用來判斷資料是否已更新。
   /// ※因為本身不不支援 rowversion，故需手動更新版次。
   /// </summary>
-  public uint Rowversion { get; init; }
+  public uint Rowversion { get; init; } = 0;
+
+  public StepEnum Step { get; init; } = StepEnum.Step1_PickLot;
 
   /// <summary>
   /// 現在拍賣中的拍品編號
   /// </summary>
-  public required string CurLotNo { get; init; }
+  public string CurLotNo { get; init; } = string.Empty;
 
   /// <summary>
   /// 現在拍賣金額
   /// </summary>
-  public decimal CurBidPrice { get; init; }
+  public decimal CurBidPrice { get; init; } = 0;
 
   /// <summary>
   /// 出價增額/一刀金額
   /// </summary>
-  public decimal BidIncrement { get; init; }
+  public decimal BidIncrement { get; init; } = 0;
 
   /// <summary>
   /// 已鎖住

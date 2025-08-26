@@ -30,7 +30,7 @@ export default function AUC2010_AppForm() {
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 
-      <CommandPanel />
+      <CommandPanel liveSt={liveSt} />
 
       <Grid container spacing={1} sx={{ mb: 1 }}>
         <Grid size={4} >

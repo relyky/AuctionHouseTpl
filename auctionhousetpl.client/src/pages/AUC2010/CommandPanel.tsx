@@ -1,7 +1,9 @@
 import type { FC } from 'react'
 import { useCallback, useState } from 'react'
-import { Box, Paper, Typography, Button, Stack, OutlinedInput } from '@mui/material';
+import { Box, Paper, Typography, Button, Stack, OutlinedInput, Skeleton, Alert, Autocomplete, TextField, useEventCallback } from '@mui/material';
 import GrowTransition from '@mui/material/Grow';
+import useAxios from 'axios-hooks';
+import axios from 'axios';
 //import { StepEnum } from './stepenum';
 
 type StepEnum =
@@ -14,12 +16,15 @@ type StepEnum =
 
 type SetStepFunc = React.Dispatch<React.SetStateAction<StepEnum>>
 
-export default function CommandPanel() {
-  const [step, setStep] = useState<StepEnum>('Step1_PickLot');
+export default function CommandPanel(props: {
+  liveSt?: ILiveAuctionStatus
+}) {
+  const [_, setStep] = useState<StepEnum>('Step1_PickLot');  // 預計移除
+  const step = props.liveSt?.step ?? 'Step1_PickLot'
 
   return (
-    <Box mb={2}>
-      {step === 'Step1_PickLot' && <Step1Widget setStep={setStep} />}
+    <Box mb={1}>
+      {step === 'Step1_PickLot' && <Step1Widget setStep={setStep} liveSt={props.liveSt} />}
       {step === 'Step2_StartPrice' && <Step2Widget setStep={setStep} />}
       {step === 'Step2A_IncPrice' && <Step2AWidget setStep={setStep} />}
       {step === 'Step3_Bidding' && <Step3Widget setStep={setStep} />}
@@ -31,18 +36,63 @@ export default function CommandPanel() {
 
 //--- 以下為輔助元件 ---
 const Step1Widget: FC<{
+  liveSt?: ILiveAuctionStatus
   setStep: SetStepFunc,
-}> = ({ setStep }) => (
-  <GrowTransition in>
-    <Paper sx={{ p: 1 }}>
-      <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 1 宣佈拍品</Typography>
-      <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
-        <OutlinedInput placeholder='選取拍品' />
-        <Button onClick={() => setStep('Step2_StartPrice')}>鎖定拍品</Button>
-      </Stack>
-    </Paper>
-  </GrowTransition>
-)
+}> = ({ liveSt, setStep }) => {
+  const [curProfile, setCurProfile] = useState<ILotProfile | null>(null)
+  const [{ data: profileList = [], loading, error }] = useAxios({
+    url: '/api/Auction/QryLotProfileList',
+    method: 'POST',
+  });
+
+  const handleLockCurLot = useEventCallback(async () => {
+    await axios.post(`/api/Auction/LockLotForBidding`)
+  })
+
+  //async function handleLockCurLot() {
+  //  // 有選到拍品才送出去。
+  //  await axios.post(`/api/Auction/LockLotForBidding`)
+  //}
+
+  // to render
+  if (loading) {
+    return <Skeleton variant="rectangular" width="100%" height={56} />
+  }
+
+  if (error) {
+    return <Alert color='error'>{error.message}</Alert>
+  }
+
+  return (
+    <GrowTransition in>
+      <Paper sx={{ p: 1 }}>
+        <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 1 宣佈拍品</Typography>
+        <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
+          {/*<OutlinedInput placeholder='選取拍品' />*/}
+
+          <Autocomplete
+            disablePortal
+            getOptionLabel={c => c.lotTitle}
+            options={profileList}
+            renderInput={(params) => <TextField {...params} placeholder='選擇當前拍品' />}
+            disabled={liveSt?.isLocked}
+            sx={{ width: 300 }}
+            value={curProfile}
+            onChange={(e, v) => {
+              setCurProfile(v)
+              if (v) {
+                // 有選到拍品才送出去。
+                axios.post(`/api/Auction/SelectLotForBidding/${v?.lotNo}`)
+              }
+            }}
+          />
+
+          <Button onClick={handleLockCurLot}>鎖定拍品</Button>
+        </Stack>
+      </Paper>
+    </GrowTransition>
+  )
+}
 
 const Step2Widget: FC<{
   setStep: SetStepFunc,

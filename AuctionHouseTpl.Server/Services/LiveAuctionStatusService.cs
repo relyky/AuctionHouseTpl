@@ -26,15 +26,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   /// </summary>
   readonly object _lock = new();
 
-  readonly LiveAuctionStatus _empty = new()
-  {
-    CurLotNo = string.Empty,
-    CurBidPrice = 0,
-    BidIncrement = 0,
-    ThisBidOpenTime = null,
-    ThisBidCloseTime = null,
-    IsLocked = false,
-  };
+  readonly LiveAuctionStatus _empty = new();
 
   /// <summary>
   /// 拍賣現在狀態資訊。
@@ -86,6 +78,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       _status = _status with
       {
         IsLocked = true,
+        Step = StepEnum.Step2_StartPrice,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
 

@@ -1,5 +1,13 @@
 /// <reference types="vite/client" />
 
+type StepEnum =
+  'Step1_PickLot' |
+  'Step2_StartPrice' |
+  'Step2A_IncPrice' |
+  'Step3_Bidding' |
+  'Step4_CheckBid' |
+  'Step5_Hammer';
+
 interface ILabelCode {
   label: string
   code: string
@@ -43,6 +51,7 @@ interface ILiveAuctionStatus {
    * 系統版次。這個欄位是用來判斷是否有更新
    */
   rowversion: number
+  step: StepEnum
   curLotNo: string
   curBidPrice: number
   bidIncrement: number
