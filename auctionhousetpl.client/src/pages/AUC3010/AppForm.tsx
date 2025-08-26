@@ -44,7 +44,8 @@ export default function AUC3010_AppForm() {
         <Box flexGrow={1}></Box>
         <Button onClick={() => {
           resetBaseState()
-          navigate(location.pathname, { replace: true }); // reload current page.
+          navigate(0) // reload current page.
+          //window.location.reload(); // reload current page.
         }}>{baseBiddingSn}重設</Button>
       </Toolbar>
 

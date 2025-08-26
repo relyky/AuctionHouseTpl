@@ -18,8 +18,8 @@ export default function LockCurLotPanel(props: {
 
       <BidIncSetupWidget />
 
-      <Button onClick={handleOpenCurLot} disabled={liveSt.isBidOpen}>開啟競價</Button>
-      <Button onClick={handleCloseCurLot} disabled={!liveSt.isBidOpen}>停止競價</Button>
+      <Button onClick={handleStartLotBidding} disabled={liveSt.isBidOpen}>開啟競價</Button>
+      <Button onClick={handleStopLotBidding} disabled={!liveSt.isBidOpen}>停止競價</Button>
     </Paper>
   );
 
@@ -33,13 +33,13 @@ export default function LockCurLotPanel(props: {
     await axios.post(`/api/Auction/UnlockLot`)
   }
 
-  async function handleOpenCurLot() {
-    // 開始競標。
+  async function handleStartLotBidding() {
+    // 開始競價。
     await axios.post(`/api/Auction/StartBidding`, )
   }
 
-  async function handleCloseCurLot() {
-    // 開始競標。
+  async function handleStopLotBidding() {
+    // 停止競價。
     await axios.post(`/api/Auction/StopBidding`,)
   }
 }

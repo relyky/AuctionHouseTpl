@@ -97,6 +97,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       _status = _status with
       {
         IsLocked = false,
+        Step = StepEnum.Step1_PickLot,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
 
@@ -139,6 +140,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
         BidOpenSn = Interlocked.Increment(ref _bidOpenSnCounter), // 產生一個新的競標開啟序號。
         ThisBidOpenTime = DateTime.Now,
         ThisBidCloseTime = null,
+        Step = StepEnum.Step3_Bidding,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
 
@@ -158,6 +160,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       {
         IsBidOpen = false, // 開啟競標。
         ThisBidCloseTime = DateTime.Now,
+        Step = StepEnum.Step4_CheckBid,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };
 

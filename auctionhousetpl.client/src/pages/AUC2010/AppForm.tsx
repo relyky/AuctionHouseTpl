@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Box, Container, Grid, LinearProgress, Paper, Stack, Typography } from "@mui/material";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
-import PickCurLotPanel from "./PickCurLotPanel";
 import LockCurLotPanel from "./LockCurLotPanel";
 import CurLotPannel from "./CurLotPannel";
 import DetermineValidBid from "./DetermineValidBid";
@@ -33,10 +32,7 @@ export default function AUC2010_AppForm() {
       <CommandPanel liveSt={liveSt} />
 
       <Grid container spacing={1} sx={{ mb: 1 }}>
-        <Grid size={4} >
-          <PickCurLotPanel liveSt={liveSt} />
-        </Grid>
-        <Grid size={8} >
+        <Grid size={12} >
           <LockCurLotPanel liveSt={liveSt} />
         </Grid>
       </Grid>

@@ -4,6 +4,7 @@ import { Box, Paper, Typography, Button, Stack, OutlinedInput, Skeleton, Alert, 
 import GrowTransition from '@mui/material/Grow';
 import useAxios from 'axios-hooks';
 import axios from 'axios';
+import BidIncSetupWidget from './BidIncSetupWidget';
 //import { StepEnum } from './stepenum';
 
 type StepEnum =
@@ -24,8 +25,8 @@ export default function CommandPanel(props: {
 
   return (
     <Box mb={1}>
-      {step === 'Step1_PickLot' && <Step1Widget setStep={setStep} liveSt={props.liveSt} />}
-      {step === 'Step2_StartPrice' && <Step2Widget setStep={setStep} />}
+      {step === 'Step1_PickLot' && <Step1Widget liveSt={props.liveSt} />}
+      {step === 'Step2_StartPrice' && <Step2Widget setStep={setStep} liveSt={props.liveSt} />}
       {step === 'Step2A_IncPrice' && <Step2AWidget setStep={setStep} />}
       {step === 'Step3_Bidding' && <Step3Widget setStep={setStep} />}
       {step === 'Step4_CheckBid' && <Step4Widget setStep={setStep} />}
@@ -37,22 +38,16 @@ export default function CommandPanel(props: {
 //--- 以下為輔助元件 ---
 const Step1Widget: FC<{
   liveSt?: ILiveAuctionStatus
-  setStep: SetStepFunc,
-}> = ({ liveSt, setStep }) => {
+}> = ({ liveSt }) => {
   const [curProfile, setCurProfile] = useState<ILotProfile | null>(null)
   const [{ data: profileList = [], loading, error }] = useAxios({
     url: '/api/Auction/QryLotProfileList',
     method: 'POST',
   });
 
-  const handleLockCurLot = useEventCallback(async () => {
-    await axios.post(`/api/Auction/LockLotForBidding`)
+  const handleLockCurLot = useEventCallback(() => {
+    axios.post(`/api/Auction/LockLotForBidding`)
   })
-
-  //async function handleLockCurLot() {
-  //  // 有選到拍品才送出去。
-  //  await axios.post(`/api/Auction/LockLotForBidding`)
-  //}
 
   // to render
   if (loading) {
@@ -95,33 +90,58 @@ const Step1Widget: FC<{
 }
 
 const Step2Widget: FC<{
+  liveSt?: ILiveAuctionStatus,
   setStep: SetStepFunc,
-}> = ({ setStep }) => (
-  <GrowTransition in>
-    <Paper sx={{ p: 1 }}>
-      <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 2 準備第一輪競價</Typography>
-      <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
-        <Button onClick={() => setStep('Step1_PickLot')}>上一步</Button>
-        <OutlinedInput placeholder='起拍金額' />
-        <Button onClick={() => setStep('Step3_Bidding')}>開始競價</Button>
-      </Stack>
-    </Paper>
-  </GrowTransition>
-)
+}> = ({ liveSt, setStep }) => {
+
+  const handleUnlockCurLot = useEventCallback(async () => {
+    // 解鎖後才可變更拍品。
+    await axios.post(`/api/Auction/UnlockLot`)
+  })
+
+  const handleStartLotBidding = useEventCallback(async () => {
+    // 開始競價。
+    await axios.post(`/api/Auction/StartBidding`,)
+  })
+
+  return (
+    <GrowTransition in>
+      <Paper sx={{ p: 1 }}>
+        <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 2 準備第一輪競價</Typography>
+        <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
+          <Button onClick={handleUnlockCurLot}>上一步</Button>
+
+          {/*<OutlinedInput placeholder='起拍金額' />*/}
+          <BidIncSetupWidget />
+
+          <Button onClick={handleStartLotBidding}>開始競價</Button>
+        </Stack>
+      </Paper>
+    </GrowTransition>
+  )
+}
 
 const Step3Widget: FC<{
   setStep: SetStepFunc,
-}> = ({ setStep }) => (
-  <GrowTransition in>
-    <Paper sx={{ p: 1 }}>
-      <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 3 競標人出價</Typography>
-      <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
-        <Box color='info.main'>(倒數計時)</Box>
-        <Button onClick={() => setStep('Step4_CheckBid')}>停止競價</Button>
-      </Stack>
-    </Paper>
-  </GrowTransition>
-)
+}> = ({ setStep }) => {
+
+  const handleStopLotBidding = useEventCallback(async () => {
+    // 停止競價。
+    await axios.post(`/api/Auction/StopBidding`)
+  })
+
+  return (
+    <GrowTransition in>
+      <Paper sx={{ p: 1 }}>
+        <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 3 競標人出價</Typography>
+        <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
+          <Box color='info.main'>(倒數計時)</Box>
+          <Button onClick={handleStopLotBidding}>停止競價</Button>
+        </Stack>
+      </Paper>
+    </GrowTransition>
+  )
+}
 
 const Step4Widget: FC<{
   setStep: SetStepFunc,
