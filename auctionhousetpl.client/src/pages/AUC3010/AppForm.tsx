@@ -1,23 +1,19 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from 'react-router';
-import { Alert, Box, Button, Container, Grid, LinearProgress, Stack, Toolbar, Typography } from "@mui/material";
+import { useState } from "react";
+import { useNavigate } from 'react-router';
+import { Alert, Box, Button, Container, LinearProgress, Stack, Toolbar, Typography } from "@mui/material";
 import { toast } from "react-toastify";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
-import CurLotWidget from "./CurLotWidget";
-import StyledLockBadge from "./StyledLockBadge";
-import CurLotHighestBidWidget from "./CurLotHighestBidWidget";
 import CurLotBidWidget from "./CurLotBidWidget";
+import CurLotHighestBidWidget from "./CurLotHighestBidWidget";
 // icons
 import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';
-
-const emptyObject = {};
+import CurLotPanel from "./CurLotPannel";
 
 /**
  * 拍賣狀態總覽
  */
 export default function AUC3010_AppForm() {
-  const location = useLocation();
   const navigate = useNavigate();
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream((v) => {
@@ -53,9 +49,7 @@ export default function AUC3010_AppForm() {
 
       <Box display='flex' gap={1}>
         <Stack gap={1}>
-          <StyledLockBadge isLocked={liveSt.isLocked}>
-            <CurLotWidget lotNo={liveSt.curLotNo} />
-          </StyledLockBadge>
+          <CurLotPanel liveSt={liveSt} />
         </Stack>
         <Stack gap={1}>
           <CurLotHighestBidWidget lotNo={liveSt.curLotNo} lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />

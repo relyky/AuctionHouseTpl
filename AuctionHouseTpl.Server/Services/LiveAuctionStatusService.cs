@@ -169,6 +169,55 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
   }
 
   /// <summary>
+  /// 變更狀態:落槌成交或流標。
+  /// </summary>
+  public string UpdateHammered() 
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with
+      {
+        LastBiddingEventUpdDtm = DateTime.Now, // 更新最後出價事件時間。以刷新相關前端 UI。
+        Step = StepEnum.Step5_Hammer,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
+  /// <summary>
+  /// 變更狀態:開始下一筆拍品競標。
+  /// </summary>
+  public string NextLotForBidding()
+  {
+    lock (_lock)
+    {
+      if (_status is null)
+        return "非預期狀態不可執行！";
+
+      // GO
+      _status = _status with
+      {
+        CurLotNo = string.Empty,
+        CurBidPrice = 0m,
+        BidIncrement = 0m,
+        IsLocked = false,
+        IsBidOpen = false,
+        BidOpenSn = 0, // 真正的值在 _bidOpenSnCounter
+        Step = StepEnum.Step1_PickLot,
+        Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
+      };
+
+      return "SUCCESS";
+    }
+  }
+
+  /// <summary>
   /// 謹用於拍賣現場【拍賣官檢選(變更)有效出價】時通知前端 UI 進行有關聯的刷新。
   /// </summary>
   public string NotifyUiBiddingEventUpdate()
@@ -189,20 +238,6 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
     }
   }
 
-  //public void PushBiddingEvent(BiddingEvent bidEvent)
-  //{
-  //  BroadcastBiddingEventBubble.Enqueue(bidEvent);
-  //}
-
-  //public ImmutableList<BiddingEvent> PopBiddingEventBubble(int biddingSn)
-  //{
-  //  lock (_lock)
-  //  {
-  //    return biddingEventList.Where(c => c.BiddingSn > biddingSn)
-  //                    .OrderByDescending(be => be.BidTimestamp)
-  //                    .ToImmutableList();
-  //  }
-  //}
 
 }
 

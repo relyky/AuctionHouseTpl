@@ -4,8 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useAccountState } from "../../atoms/accountAtom";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
 import type { SnackbarWidgetHandle } from "../../widgets/SnackbarWidget";
-import CurLotWidget from "../AUC3010/CurLotWidget";
-import StyledLockBadge from '../AUC3010/StyledLockBadge';
+import CurLotPanel from '../AUC3010/CurLotPannel'
 import SnackbarWidget from "../../widgets/SnackbarWidget";
 import axios from 'axios';
 import Swal from 'sweetalert2';
@@ -43,9 +42,7 @@ export default function AUC1010_AppForm() {
       </Typography>
       {f_starting && <LinearProgress color='warning' />}
 
-      <StyledLockBadge isLocked={liveSt.isLocked}>
-        <CurLotWidget lotNo={liveSt.curLotNo} />
-      </StyledLockBadge>
+      <CurLotPanel liveSt={liveSt} />
 
       <Typography variant='h5' textAlign='center'>出價金額<small> + 出價增額</small></Typography>
       <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>

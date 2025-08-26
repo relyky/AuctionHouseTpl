@@ -4,9 +4,11 @@ using AuctionHouseTpl.Server.Services;
 using Dapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 using Vista.DB;
 using Vista.DB.Schema;
 using Vista.DbPanda;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace AuctionHouseTpl.Server.Controllers;
 
@@ -151,13 +153,13 @@ SELECT COUNT(*)
     using var txn = conn.BeginTransaction();
 
     var bid = conn.GetEx<BiddingEvent>(new { BiddingSn, LotNo, BidOpenSn, IsValid = "Y" }, txn);
-    if(bid == null) return BadRequest("查無相應出價！");
+    if (bid == null) return BadRequest("查無相應出價！");
 
     var hammer = new HammeredRecord
     {
       LotNo = bid.LotNo,
       BidResult = act == "sold" ? "Hammered" : "Passed",
-      WinnerNo = act == "sold" ? bid.BidderNo : string.Empty,
+      WinnerNo = act == "sold" ? bid.BidderNo : null!,
       HammerPrice = act == "sold" ? bid.BidPrice : null,
       BiddingSn = act == "sold" ? bid.BiddingSn : null,
       HammerTime = DateTime.Now,
@@ -166,8 +168,19 @@ SELECT COUNT(*)
     conn.InsertEx<HammeredRecord>(hammer, txn);
     txn.Commit();
 
-    _liveSvc.NotifyUiBiddingEventUpdate();
+    _liveSvc.UpdateHammered();
+    //_liveSvc.NotifyUiBiddingEventUpdate();
 
     return Ok("SUCCESS");
+  }
+
+  [HttpPost("[action]")]
+  public ActionResult<string> NextLotForBidding()
+  {
+    string msg = _liveSvc.NextLotForBidding();
+
+    //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
+    if (msg != "SUCCESS") return BadRequest(msg);
+    return Ok(msg);
   }
 }

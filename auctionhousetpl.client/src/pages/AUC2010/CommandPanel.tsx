@@ -160,16 +160,24 @@ const Step4Widget: FC<{
 
 const Step5Widget: FC<{
   setStep: SetStepFunc,
-}> = ({ setStep }) => (
-  <GrowTransition in>
-    <Paper sx={{ p: 1 }}>
-      <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 5 記錄與下一拍品</Typography>
-      <Stack direction='row' justifyContent='center' alignItems='center' gap={2}>
-        <Button onClick={() => setStep('Step1_PickLot')}>下一拍品</Button>
-      </Stack>
-    </Paper>
-  </GrowTransition>
-)
+}> = ({ setStep }) => {
+
+  const handleNextLotForBidding = useEventCallback(async () => {
+    // 下一拍品。
+    await axios.post(`/api/Auction/NextLotForBidding`)
+  });
+
+  return (
+    <GrowTransition in>
+      <Paper sx={{ p: 1 }}>
+        <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 5 記錄與下一拍品</Typography>
+        <Stack direction='row' justifyContent='center' alignItems='center' gap={2}>
+          <Button onClick={handleNextLotForBidding}>下一拍品</Button>
+        </Stack>
+      </Paper>
+    </GrowTransition>
+  )
+}
 
 
 const Step2AWidget: FC<{

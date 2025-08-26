@@ -1,6 +1,6 @@
 import { Box, Card, CardContent, CardMedia, Paper, Skeleton, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import useAxios from 'axios-hooks';
-import StyledLockBadge from '../AUC3010/StyledLockBadge';
+import StyledLockBadge from '../AUC3010/widgets/StyledLockBadge';
 
 export default function CurLotPanel(props: {
   liveSt?: ILiveAuctionStatus
