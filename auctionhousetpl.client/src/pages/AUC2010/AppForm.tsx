@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Box, Container, Grid, LinearProgress, Paper, Stack, Typography } from "@mui/material";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
-import LockCurLotPanel from "./LockCurLotPanel";
-import CurLotPannel from "./CurLotPannel";
+//import LockCurLotPanel from "./LockCurLotPanel";
 import DetermineValidBid from "./DetermineValidBid";
+import CurLotPannel from "../AUC3010/CurLotPannel";
 import CurLotBidWidget from "../AUC3010/CurLotBidWidget";
 import Swal from "sweetalert2";
 // icons
@@ -31,11 +31,11 @@ export default function AUC2010_AppForm() {
 
       <CommandPanel liveSt={liveSt} />
 
-      <Grid container spacing={1} sx={{ mb: 1 }}>
-        <Grid size={12} >
-          <LockCurLotPanel liveSt={liveSt} />
-        </Grid>
-      </Grid>
+      {/*<Grid container spacing={1} sx={{ mb: 1 }}>*/}
+      {/*  <Grid size={12} >*/}
+      {/*    <LockCurLotPanel liveSt={liveSt} />*/}
+      {/*  </Grid>*/}
+      {/*</Grid>*/}
 
       <Box display='flex' gap={1}>
         <Stack gap={1}>

@@ -5,10 +5,11 @@ import { toast } from "react-toastify";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
 import CurLotBidWidget from "./CurLotBidWidget";
 import CurLotHighestBidWidget from "./CurLotHighestBidWidget";
+import CurLotPanel from "./CurLotPannel";
+import CurLotHighestBidPanel from "./CurLotHighestBidPanel";
 // icons
 import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';
-import CurLotPanel from "./CurLotPannel";
 
 /**
  * 拍賣狀態總覽
@@ -31,6 +32,7 @@ export default function AUC3010_AppForm() {
     </Alert>
   }
 
+  console.log('AUC3010_AppForm', { liveSt, f_starting, f_streaming, f_pumping, baseBiddingSn });
   return (
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Toolbar sx={{ gap: 2 }}>
@@ -52,6 +54,8 @@ export default function AUC3010_AppForm() {
           <CurLotPanel liveSt={liveSt} />
         </Stack>
         <Stack gap={1}>
+          <CurLotHighestBidPanel liveSt={liveSt} />
+
           <CurLotHighestBidWidget lotNo={liveSt.curLotNo} lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />
           <CurLotBidWidget lotNo={liveSt.curLotNo} lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />
         </Stack>

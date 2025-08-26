@@ -9,9 +9,9 @@ export default function CurLotPanel(props: {
 
   if (!liveSt || !liveSt.curLotNo || liveSt.curLotNo === '') {
     return (
-      <Paper sx={{ p: 2 }}>
+      <Paper sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 2 }}>
         <Skeleton variant="circular" width={40} height={40} />
-        <Skeleton variant="rectangular" width={210} height={60} sx={{ my: 1 }} />
+        <Skeleton variant="rounded" width={210} height={60} />
         <Skeleton variant="rounded" width={210} height={60} />
       </Paper>
     );

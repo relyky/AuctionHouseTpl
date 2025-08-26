@@ -1,8 +1,33 @@
 import { useEffect, useMemo, useReducer } from 'react'
-import { Paper, Box, Typography, LinearProgress, Button, Collapse, Alert } from "@mui/material"
+import { Paper, Box, Typography, LinearProgress, Button, Collapse, Alert, Skeleton } from "@mui/material"
 import useAxios from 'axios-hooks'
 
-export default function CurLotHighestBidWidget(props: {
+export default function CurLotHighestBidPanel(props: {
+  liveSt?: ILiveAuctionStatus
+}) {
+  const { liveSt } = props;
+
+  if (!liveSt || !liveSt.curLotNo || liveSt.curLotNo === '') {
+    return (
+      <Paper sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 2 }}>
+        <Skeleton variant="rounded" width={210} height={60} />
+        <Skeleton variant="rounded" width={210} height={60} />
+      </Paper>
+    );
+  }
+
+  return (
+    <CurLotHighestBidWidget
+      lotNo={liveSt.curLotNo}
+      lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />
+  )
+}
+
+//-----------------------------------------------------------------------------
+/**
+ * 現在拍品最高出價
+ */
+function CurLotHighestBidWidget(props: {
   lotNo: string,
   lastUpdDtm?: string, // 上次變動時間。只是用來通知該刷新資料了
 }) {
