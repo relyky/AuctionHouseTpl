@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from 'react-router';
 import { Alert, Box, Button, Container, LinearProgress, Stack, Toolbar, Typography } from "@mui/material";
-import { toast } from "react-toastify";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
-import CurLotBidWidget from "./CurLotBidWidget";
-import CurLotHighestBidWidget from "./CurLotHighestBidWidget";
-import CurLotPanel from "./CurLotPannel";
+import { toast } from "react-toastify";
 import CurLotHighestBidPanel from "./CurLotHighestBidPanel";
+import CurLotPanel from "./CurLotPannel";
+import CurLotValidBidPanel from "./CurLotValidBidPanel";
 // icons
 import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';
@@ -55,9 +54,7 @@ export default function AUC3010_AppForm() {
         </Stack>
         <Stack gap={1}>
           <CurLotHighestBidPanel liveSt={liveSt} />
-
-          <CurLotHighestBidWidget lotNo={liveSt.curLotNo} lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />
-          <CurLotBidWidget lotNo={liveSt.curLotNo} lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />
+          <CurLotValidBidPanel liveSt={liveSt} />
         </Stack>
       </Box>
 
