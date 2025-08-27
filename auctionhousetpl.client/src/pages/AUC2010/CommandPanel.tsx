@@ -118,7 +118,7 @@ const Step2Widget: FC<{
           {liveSt && <BidStartSetupWidget liveSt={liveSt} />}
 
           {/*<OutlinedInput placeholder='E 起拍金額' />*/}
-          <BidIncSetupWidget />
+          {liveSt && <BidIncSetupWidget liveSt={liveSt} />}
 
           <Button onClick={handleStartLotBidding}>開始競價</Button>
         </Stack>
@@ -210,7 +210,7 @@ const Step2AWidget: FC<{
         <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
 
           {/*<OutlinedInput placeholder='一刀增額' /> */}
-          <BidIncSetupWidget />
+          {liveSt && <BidIncSetupWidget liveSt={liveSt} />}
 
           <Button onClick={handleStartLotBidding}>開始競價</Button>
         </Stack>

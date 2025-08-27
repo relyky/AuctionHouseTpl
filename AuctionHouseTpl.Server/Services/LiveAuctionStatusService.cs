@@ -1,6 +1,8 @@
 ﻿using AuctionHouseTpl.Server.DTO;
+using Dapper;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
+using Vista.DB;
 using Vista.DB.Schema;
 using Vista.DbPanda;
 
@@ -277,9 +279,21 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       if (_status is null)
         return "非預期狀態不可執行！";
 
+      //# 取最新有效出價，設定到下一輪出價金額
+      string sql = """
+SELECT TOP 1 * FROM [BiddingEvent]
+WHERE LotNo = @LotNo
+AND IsValid = 'Y'
+ORDER BY BiddingSn DESC
+""";
+
+      using var conn = DBHelper.AUCDB.Open();
+      var info = conn.QueryFirstOrDefault<BiddingEvent>(sql, new { LotNo = _status.CurLotNo });
+
       // GO
       _status = _status with
       {
+        CurBidPrice = info?.BidPrice ?? _status.CurBidPrice,
         Step = StepEnum.Step2A_IncPrice,
         Rowversion = Interlocked.Increment(ref _rowversionCounter) // 加入版次判斷有否異動。
       };

@@ -60,7 +60,7 @@ export default function AUC3010_AppForm() {
         <Stack gap={1}>
           {/* 現在出價金額 */}
           <Paper sx={{ p: 2 }}>
-            <Typography variant='h5' textAlign='center'>出價金額<small>{' + 一刀增額'}</small></Typography>
+            <Typography variant='h5' textAlign='center'>出價金額<small> + 一刀增額</small></Typography>
             <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
           </Paper>
 

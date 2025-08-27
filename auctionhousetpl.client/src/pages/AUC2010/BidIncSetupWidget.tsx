@@ -1,10 +1,14 @@
-﻿import { useCallback, useState } from 'react';
-import { FormControl, OutlinedInput } from '@mui/material';
+﻿import { useMemo } from 'react';
+import { FormControl, OutlinedInput, useEventCallback } from '@mui/material';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 
-export default function BidIncSetupWidget() {
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+export default function BidIncSetupWidget(props: {
+  liveSt: ILiveAuctionStatus,
+}) {
+  const { liveSt } = props
+
+  const handleSubmit = useEventCallback(async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const bidInc = Number(formData.get('bidInc'));
@@ -23,8 +27,11 @@ export default function BidIncSetupWidget() {
       console.error(err);
       Swal.fire('送出過程發生錯誤，請稍後再試');
     }
+  });
 
-  };
+  const defaultValue = useMemo(() => (
+    liveSt.bidIncrement === 0 ? 3000 : liveSt.bidIncrement
+  ), [])
 
   return (
     <form noValidate autoComplete="off" style={{ display: 'inline-flex' }}
@@ -35,7 +42,7 @@ export default function BidIncSetupWidget() {
         <OutlinedInput type='number'
           name='bidInc'
           placeholder="一刀增額"
-          defaultValue={3000}
+          defaultValue={defaultValue}
           inputProps={{
             style: { textAlign: 'center' },
             min: 1000,
