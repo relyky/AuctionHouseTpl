@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useReducer, useState } from "react";
 import { useNavigate } from 'react-router';
-import { Box, Button, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
+import { Box, Button, Collapse, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
 import { toast } from "react-toastify";
 import CommandPanel from "./CommandPanel";
@@ -20,6 +20,7 @@ import StreamIcon from '@mui/icons-material/RunCircle';
  *  2) panel 用 atom 交換訊息。 widgets 不用 atom。
  */
 export default function AUC2010_AppForm() {
+  const [f_debug, toggleDebug] = useReducer(f => !f, false);
   const navigate = useNavigate();
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
@@ -69,7 +70,10 @@ export default function AUC2010_AppForm() {
         </Stack>
       </Box>
 
-      <pre>liveStatus:{JSON.stringify(liveSt, null, '  ')}</pre>
+      <Button size='small' onClick={toggleDebug}>for debug</Button>
+      <Collapse in={f_debug}>
+        <pre>liveSt:{JSON.stringify(liveSt, null, 2)}</pre>
+      </Collapse>
     </Container>
 
   )

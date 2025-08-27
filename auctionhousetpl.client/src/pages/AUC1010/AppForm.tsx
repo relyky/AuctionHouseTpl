@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { Alert, Box, Button, Container, LinearProgress, Typography, useEventCallback } from "@mui/material";
+import { useMemo, useRef, useState, useReducer } from "react";
+import { Alert, Box, Button, Collapse, Container, LinearProgress, Typography, useEventCallback } from "@mui/material";
 import { useAccountState } from "../../atoms/accountAtom";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
 import type { SnackbarWidgetHandle } from "../../widgets/SnackbarWidget";
@@ -15,6 +15,7 @@ import StreamIcon from '@mui/icons-material/RunCircle';
  * 競標出價
  */
 export default function AUC1010_AppForm() {
+  const [f_debug, toggleDebug] = useReducer(f => !f, false);
   const snackbarRef = useRef<SnackbarWidgetHandle>(null);
   const account = useAccountState()
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
@@ -88,8 +89,11 @@ export default function AUC1010_AppForm() {
         </Button>
       </Box>
 
-      <pre>accountState:{JSON.stringify(account, null, '  ')}</pre>
-      <pre>liveStatus:{JSON.stringify(liveSt, null, '  ')}</pre>
+      <Button size='small' onClick={toggleDebug}>for debug</Button>
+      <Collapse in={f_debug}>
+        <pre>accountState:{JSON.stringify(account, null, 2)}</pre>
+        <pre>liveSt:{JSON.stringify(liveSt, null, 2)}</pre>
+      </Collapse>
 
       <SnackbarWidget ref={snackbarRef} />
     </Container>

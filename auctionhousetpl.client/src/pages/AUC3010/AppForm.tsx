@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useReducer, useRef, useState } from "react";
 import { useNavigate } from 'react-router';
-import { Alert, Box, Button, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
+import { Alert, Box, Button, Collapse, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
 import { toast } from "react-toastify";
 import CurLotHighestBidPanel from "./CurLotHighestBidPanel";
@@ -15,6 +15,7 @@ import StreamIcon from '@mui/icons-material/RunCircle';
  * 拍賣狀態總覽
  */
 export default function AUC3010_AppForm() {
+  const [f_debug, toggleDebug] = useReducer(f => !f, false);
   const navigate = useNavigate();
   const biddingEventPanelRef = useRef<BiddingEventPanelRef>(null);
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
@@ -73,7 +74,10 @@ export default function AUC3010_AppForm() {
 
       {liveSt.isBidOpen && <Box typography='h2' textAlign='center' color='primary.main'>開始競價</Box>}
 
-      <pre>info: {JSON.stringify(liveSt, null, 2)}</pre>
+      <Button size='small' onClick={toggleDebug}>for debug</Button>
+      <Collapse in={f_debug}>
+        <pre>liveSt: {JSON.stringify(liveSt, null, 2)}</pre>
+      </Collapse>
     </Container>
   )
 }
