@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from 'react-router';
 import { Alert, Box, Button, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import CurLotHighestBidPanel from "./CurLotHighestBidPanel";
 import CurLotPanel from "./CurLotPannel";
 import CurLotValidBidPanel from "./CurLotValidBidPanel";
+import BiddingEventPanel, { type BiddingEventPanelRef } from "./BiddingEventPanel";
 // icons
 import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';
@@ -15,14 +16,17 @@ import StreamIcon from '@mui/icons-material/RunCircle';
  */
 export default function AUC3010_AppForm() {
   const navigate = useNavigate();
+  const biddingEventPanelRef = useRef<BiddingEventPanelRef>(null);
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream((v) => {
     setLiveStatus(v);
   });
 
-  const [f_pumping, baseBiddingSn, resetBaseState] = useBiddingEventPump((e: any) => {
-    console.trace('useBiddingEventStream', e);
-    toast.info(`${e.bidderNo}出價${e.bidPrice}元`);
+  const [f_pumping, baseBiddingSn, resetBaseState] = useBiddingEventPump((e: IBiddingEvent) => {
+    //toast.info(`${e.bidderNo}出價${e.bidPrice}元`);
+    if (biddingEventPanelRef.current) {
+      biddingEventPanelRef.current.pushEvent(e);
+    }
   });
 
   if (!liveSt) {
@@ -31,7 +35,6 @@ export default function AUC3010_AppForm() {
     </Alert>
   }
 
-  console.log('AUC3010_AppForm', { liveSt, f_starting, f_streaming, f_pumping, baseBiddingSn });
   return (
     <Container component="main" maxWidth={false} sx={{ outline: 'dashed 1px red' }}>
       <Toolbar sx={{ gap: 2 }}>
@@ -61,13 +64,14 @@ export default function AUC3010_AppForm() {
           {/* 現在出價金額 */}
           <Paper sx={{ p: 2 }}>
             <Typography variant='h5' textAlign='center'>出價金額<small> + 一刀增額</small></Typography>
-            <Typography variant='h1' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
+            <Typography variant='h2' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
           </Paper>
-
+          {/* 出價訊息 */}
+          <BiddingEventPanel ref={biddingEventPanelRef} />
         </Stack>
       </Box>
 
-      {liveSt.isBidOpen && <Box typography='h2' textAlign='center' color='primary.main'>開始競標</Box>}
+      {liveSt.isBidOpen && <Box typography='h2' textAlign='center' color='primary.main'>開始競價</Box>}
 
       <pre>info: {JSON.stringify(liveSt, null, 2)}</pre>
     </Container>

@@ -7,6 +7,7 @@ import axios from 'axios';
 import BidIncSetupWidget from './BidIncSetupWidget';
 import BidStartSetupWidget from './BidStartSetupWidget';
 import useFormHand from './useFormHand';
+import Swal from 'sweetalert2';
 //import { StepEnum } from './stepenum';
 
 type StepEnum =
@@ -102,9 +103,12 @@ const Step2Widget: FC<{
     await axios.post(`/api/Auction/UnlockLot`)
   })
 
-  const handleStartLotBidding = useEventCallback(async () => {
+  const handleStartLotBidding = useEventCallback(() => {
     // 開始競價。
-    await axios.post(`/api/Auction/StartBidding`,)
+    axios.post(`/api/Auction/StartBidding`).catch((err) => {
+      console.error('handleStartLotBidding FAIL!', { err });
+      Swal.fire('執行失敗', (err as Error).message, 'error');
+    })
   })
 
   return (
@@ -200,7 +204,10 @@ const Step2AWidget: FC<{
 }> = ({ liveSt }) => {
   const handleStartLotBidding = useEventCallback(async () => {
     // 開始競價。
-    await axios.post(`/api/Auction/StartBidding`,)
+    axios.post(`/api/Auction/StartBidding`).catch((err) => {
+      console.error('handleStartLotBidding FAIL!', { err });
+      Swal.fire('執行失敗', (err as Error).message, 'error');
+    })
   })
 
   return (

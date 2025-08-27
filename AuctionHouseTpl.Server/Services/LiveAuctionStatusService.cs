@@ -165,6 +165,12 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       if (_status is null)
         return "非預期狀態不可執行！";
 
+      if (_status.CurBidPrice <= 0m)
+        return "出價金額不可為 0！";
+
+      if (_status.BidIncrement <= 0m)
+        return "一刀增額不可為 0！";
+
       // GO
       _status = _status with
       {

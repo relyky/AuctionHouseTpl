@@ -76,8 +76,8 @@ export default function AUC1010_AppForm() {
 
       <CurLotPanel liveSt={liveSt} />
 
-      <Typography variant='h6' textAlign='center'>出價金額<small> + 一刀增額</small></Typography>
-      <Typography variant='h4' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
+      <Typography variant='subtitle1' textAlign='center'>出價金額<small> + 一刀增額</small></Typography>
+      <Typography variant='h5' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
 
       {liveSt && <BidPriceInputWidget liveSt={liveSt} disabled={f_disabled} onChange={(v) => userBidPriceRef.current = v} />}
 

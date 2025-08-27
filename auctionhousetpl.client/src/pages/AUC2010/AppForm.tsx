@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Box, Container, LinearProgress, Paper, Stack, Typography } from "@mui/material";
-import { useBroadcastStream } from "../../hooks/useBroadcastStream";
+import { useNavigate } from 'react-router';
+import { Box, Button, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
+import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
+import { toast } from "react-toastify";
 import CommandPanel from "./CommandPanel";
 import DetermineValidBid from "./DetermineValidBid";
 import CurLotLastBidPanel from "./CurLotLastBidPanel";
@@ -8,6 +10,7 @@ import CurLotPannel from "../AUC3010/CurLotPannel";
 import CurLotValidBidPanel from "../AUC3010/CurLotValidBidPanel";
 import Swal from "sweetalert2";
 // icons
+import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';
 
 /**
@@ -17,15 +20,29 @@ import StreamIcon from '@mui/icons-material/RunCircle';
  *  2) panel 用 atom 交換訊息。 widgets 不用 atom。
  */
 export default function AUC2010_AppForm() {
+  const navigate = useNavigate();
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
 
+  const [f_pumping, baseBiddingSn, resetBaseState] = useBiddingEventPump((e: IBiddingEvent) => {
+    console.trace('useBiddingEventStream', e);
+    toast.info(`${e.bidderNo}出價${e.bidPrice}元`);
+  });
+
   return (
     <Container component="main" maxWidth='xl' sx={{ outline: 'dashed 1px red' }}>
-      <Typography variant='h4'>
-        <span>AUC2010 拍賣面板</span>
+      <Toolbar sx={{ gap: 2 }}>
+        <Typography variant='h4'>拍賣面板</Typography>
         <StreamIcon color={f_streaming ? 'primary' : 'disabled'} titleAccess='拍品推送' />
-      </Typography>
+        <BubbleIcon color={f_pumping ? 'primary' : 'disabled'} titleAccess='出價訊息' />
+        <Box flexGrow={1}></Box>
+        <Button onClick={() => {
+          resetBaseState()
+          navigate(0) // reload current page.
+          //window.location.reload(); // reload current page.
+        }}>{baseBiddingSn}重設</Button>
+      </Toolbar>
+
       {f_starting && <LinearProgress color='warning' />}
 
       <CommandPanel liveSt={liveSt} />

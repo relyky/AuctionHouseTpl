@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, LinearProgress, List, ListItem, ListItemButton, ListItemText, Paper, Toolbar, useEventCallback } from '@mui/material';
 import { parseISO, format } from 'date-fns';
+import { toast } from 'react-toastify';
+import { delayPromise } from '../../tools/utils';
 import useFormHand from './useFormHand';
+import Swal from 'sweetalert2';
 // icons
 import CheckIcon from '@mui/icons-material/Star';
 import BlankIcon from '@mui/icons-material/StarBorder';
-import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
-import { delayPromise } from '../../tools/utils';
 
 export default function DetermineValidBid(props: {
   liveSt?: ILiveAuctionStatus
@@ -23,6 +23,14 @@ export default function DetermineValidBid(props: {
       setLoading(true)
       await delayPromise(800)
       const bidList = await handler.qryBiddingEvent(liveSt)
+
+      // 重新排序
+      // 規則一：bidPrice 降序 (DESC)
+      // 規則二：bidPrice 相同時，biddingSn 升序 (ASC)
+      bidList.sort((a, b) =>
+        a.bidPrice !== b.bidPrice ? b.bidPrice - a.bidPrice : a.biddingSn - b.biddingSn
+      );
+
       setBidList(bidList)
     } catch (err) {
       console.error('refreshBiddingEvent FAIL!', { err });
@@ -72,7 +80,7 @@ export default function DetermineValidBid(props: {
             <ListItemButton onClick={() => determineBiddingEvent(bid)}>
               <ListItemText
                 primary={`${bid.bidderNo} 出價 ${bid.bidPrice} 元`}
-                secondary={`${bid.bidTimestamp} : ${bid.bidOpenSn}-${bid.biddingSn}`}
+                secondary={`${bid.bidOpenSn}-${bid.biddingSn}: ${bid.bidTimestamp}`}
               />
             </ListItemButton>
           </ListItem>
