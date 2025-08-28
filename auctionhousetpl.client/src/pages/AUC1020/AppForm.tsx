@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Alert, Autocomplete, Button, Container, LinearProgress, TextField, Typography } from "@mui/material";
-import { useAtom } from "jotai";
 import { delayPromise } from "../../tools/utils";
 import { useAccountHandler, useAccountState } from "../../atoms/accountAtom";
 import Swal from "sweetalert2";
-import axios from "axios";
 
 // 假資料
 const bidderOptions:ILabelCode[] = [
@@ -34,7 +32,7 @@ export default function AUC1020_AppForm() {
         options={bidderOptions}
         renderInput={(params) => <TextField {...params} label="BidderNo" />}
         value={value}
-        onChange={(e,v)=> setValue(v)}
+        onChange={(_,v)=> setValue(v)}
       />
 
       <Button onClick={handleRegister}>確認註冊</Button>

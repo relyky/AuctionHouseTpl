@@ -37,15 +37,15 @@ export default function BidPriceInputWidget(props: {
   }, [userBidPrice])
 
   return (
-    <Box textAlign='center' mb={2}>
+    <Box textAlign='center' mb={1}>
       <OutlinedInput type='number'
         name='userBidPrice'
         placeholder="競價金額"
         value={userBidPrice}
         readOnly
-        sx={{ mb: 1 }}
+        sx={{ mb: 1, width: '100%' }}
         inputProps={{
-          style: { textAlign: 'center', fontSize: '2.5em' },
+          style: { textAlign: 'center', fontSize: '2em', padding:'8px' },
           min: 1000,
           step: 1000,
         }}
@@ -59,8 +59,4 @@ export default function BidPriceInputWidget(props: {
       </ButtonGroup>
     </Box>
   )
-}
-
-function useSatte<T>(arg0: number): [any, any] {
-  throw new Error('Function not implemented.');
 }

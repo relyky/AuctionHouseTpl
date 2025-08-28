@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Alert, List, ListItem, ListItemButton, ListItemText, Paper, Skeleton, Typography } from "@mui/material";
+import { Alert, LinearProgress, List, ListItem, ListItemButton, ListItemText, Paper, Skeleton, Typography } from "@mui/material";
 import useAxios from "axios-hooks";
 // icons
 import CheckIcon from '@mui/icons-material/Star';
@@ -53,6 +53,9 @@ export default function CurLotValidBidPanel(props: {
     <Paper sx={{ p: 2 }}>
       <Typography variant='subtitle1'>拍品有效出價</Typography>
       {/*<Typography variant='subtitle2' color='text.secondary'>lastUpdDtm: {props?.lastUpdDtm}</Typography>*/}
+
+      {loading && <LinearProgress color='info' />}
+      {error && <Alert severity='error'>{`${error.message}`}</Alert> }
 
       <List dense>
         {bidList.map((bid) => (

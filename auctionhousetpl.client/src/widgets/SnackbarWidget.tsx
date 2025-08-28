@@ -3,7 +3,7 @@ import { Alert, Box, Snackbar } from '@mui/material';
 import type { AlertColor } from '@mui/material';
 
 export type SnackbarWidgetHandle = {
-  ShowToast: (message: string, severity: AlertColor) => void;
+  showToast: (message: string, severity: AlertColor) => void;
 };
 
 const SnackbarWidget = forwardRef<SnackbarWidgetHandle>((_, ref) => {
@@ -11,7 +11,7 @@ const SnackbarWidget = forwardRef<SnackbarWidgetHandle>((_, ref) => {
   const [message, setMessage] = useState('');
   const [severity, setSeverity] = useState<AlertColor>('info');
 
-  const ShowToast = useCallback((msg: string, sev: AlertColor) => {
+  const showToast = useCallback((msg: string, sev: AlertColor) => {
     setMessage(msg);
     setSeverity(sev);
     setOpen(true);
@@ -23,7 +23,7 @@ const SnackbarWidget = forwardRef<SnackbarWidgetHandle>((_, ref) => {
   };
 
   useImperativeHandle(ref, () => ({
-    ShowToast,
+    showToast,
   }));
 
   return (

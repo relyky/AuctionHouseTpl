@@ -57,6 +57,7 @@ VALUES (@LotNo, @BidderNo, @BidPrice, 'N', @BidOpenSn, GETDATE());
     //_liveSvc.BroadcastBiddingEventBubble.Enqueue(bidEvent);
     //_logger.LogTrace("BroadcastBiddingEventBubble.Enqueue ← {BidderNo} {BiddingSn}", bidEvent.BidderNo, bidEvent.BiddingSn);
 
+    _logger.LogDebug("SubmitBid {BiddingSn}", bidEvent.BiddingSn);
     return Ok("SUCCESS");
   }
 

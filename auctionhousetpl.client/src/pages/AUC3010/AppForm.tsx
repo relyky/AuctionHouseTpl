@@ -1,8 +1,7 @@
-import { useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { useNavigate } from 'react-router';
 import { Alert, Box, Button, Collapse, Container, LinearProgress, Paper, Stack, Toolbar, Typography } from "@mui/material";
 import { useBiddingEventPump, useBroadcastStream } from "../../hooks/useBroadcastStream";
-import { toast } from "react-toastify";
 import CurLotHighestBidPanel from "./CurLotHighestBidPanel";
 import CurLotPanel from "./CurLotPannel";
 import CurLotValidBidPanel from "./CurLotValidBidPanel";
@@ -25,11 +24,17 @@ export default function AUC3010_AppForm() {
 
   const [f_pumping, baseBiddingSn, resetBaseState] = useBiddingEventPump((e: IBiddingEvent) => {
     //toast.info(`${e.bidderNo}出價${e.bidPrice}元`);
-    if (biddingEventPanelRef.current) {
-      biddingEventPanelRef.current.pushEvent(e);
-    }
+    biddingEventPanelRef.current?.pushEvent(e);
   });
 
+  //# 進入下一拍品時，清除畫面上(之前)的出價訊息。
+  useEffect(() => {
+    if (liveSt?.step === 'Step1_PickLot') {
+      biddingEventPanelRef.current?.clear();
+    }
+  }, [liveSt?.step])
+
+  // go render
   if (!liveSt) {
     return <Alert severity='warning' sx={{ mx: 3, my: 6 }}>
       拍賣官未選取拍品。

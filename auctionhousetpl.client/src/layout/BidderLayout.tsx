@@ -1,4 +1,4 @@
-import { BottomNavigation, BottomNavigationAction, Box, CircularProgress, Container, Paper } from '@mui/material';
+import { BottomNavigation, BottomNavigationAction, Box, CircularProgress, Paper } from '@mui/material';
 import type { FC } from 'react';
 import { Outlet, Link, useLocation, useNavigation } from 'react-router';
 // icons

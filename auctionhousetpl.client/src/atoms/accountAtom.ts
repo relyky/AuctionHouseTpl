@@ -43,7 +43,7 @@ export function useAccountHandler() {
   /// 將得到同步函式
   /// resetAccount(): void
   const reset = useAtomCallback(
-    useCallback((get, set) => {
+    useCallback((_get, set) => {
       set(accountAtom, initialState)
     }, []),
   )
@@ -51,7 +51,7 @@ export function useAccountHandler() {
   /// 將得到非同步函式
   /// registerAsync(arg1: string): Promise<string>
   const registerAsync = useAtomCallback<Promise<string>, [arg1: string]>(
-    useCallback(async (get, set, arg1) => {
+    useCallback(async (_get, set, arg1) => {
       if (!Boolean(arg1)) return '參數不可空白！';
 
       const response = await axios.post<IBidder>(`/api/Bidder/GetBidder/${arg1}`)

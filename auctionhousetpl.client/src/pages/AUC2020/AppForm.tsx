@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+//import Swal from "sweetalert2";
 
 export default function AUC2020_AppForm() {
 

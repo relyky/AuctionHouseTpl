@@ -1,5 +1,4 @@
-﻿import { useCallback, useState } from 'react';
-import { FormControl, OutlinedInput, useEventCallback } from '@mui/material';
+﻿import { FormControl, OutlinedInput, useEventCallback } from '@mui/material';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import useAxios from 'axios-hooks';
@@ -37,6 +36,9 @@ export default function BidStartSetupWidget(props: {
       Swal.fire('送出過程發生錯誤，請稍後再試');
     }
   });
+
+  if (loading) return <div>Loading...</div>
+  if (error) return <div>Error: {error.message}</div>
 
   return (
     <form noValidate autoComplete="off" style={{ display: 'inline-flex' }}

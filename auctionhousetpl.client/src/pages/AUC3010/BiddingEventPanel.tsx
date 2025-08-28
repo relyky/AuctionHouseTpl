@@ -2,15 +2,18 @@ import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Box, List, ListItem, ListItemButton, ListItemText, ListSubheader, Slide } from '@mui/material';
 import { TransitionGroup } from 'react-transition-group';
 // icons
-import CheckIcon from '@mui/icons-material/Star';
-import BlankIcon from '@mui/icons-material/StarBorder';
+//import CheckIcon from '@mui/icons-material/Star';
+//import BlankIcon from '@mui/icons-material/StarBorder';
 
+/**
+ * 最近出價訊息，只保留最高10筆
+ */
 export interface BiddingEventPanelRef {
   pushEvent: (e: IBiddingEvent) => void;
   clear: () => void;
 }
 
-const BiddingEventPanel = forwardRef<BiddingEventPanelRef, {}>((props, ref) => {
+const BiddingEventPanel = forwardRef<BiddingEventPanelRef, {}>((_, ref) => {
   // 改用 React 內建的 useState
   const [itemList, setItemList] = useState<IBiddingEvent[]>([]);
 

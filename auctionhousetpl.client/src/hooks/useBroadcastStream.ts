@@ -97,7 +97,7 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
 /**
  * 推訊息事件處理函式。
  */
-export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void, args: object)
+export function useBiddingEventStream(notifier: (info: IBiddingEvent) => void)
   : [toggleDataStream: () => void, f_starting: boolean, f_streaming: boolean] {
   const [f_streaming, setStreaming] = useState<boolean>(false);
   const [f_starting, setStarting] = useState<boolean>(false);

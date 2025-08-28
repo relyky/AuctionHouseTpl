@@ -8,7 +8,6 @@ import DetermineValidBid from "./DetermineValidBid";
 import CurLotLastBidPanel from "./CurLotLastBidPanel";
 import CurLotPannel from "../AUC3010/CurLotPannel";
 import CurLotValidBidPanel from "../AUC3010/CurLotValidBidPanel";
-import Swal from "sweetalert2";
 // icons
 import BubbleIcon from '@mui/icons-material/Message';
 import StreamIcon from '@mui/icons-material/RunCircle';

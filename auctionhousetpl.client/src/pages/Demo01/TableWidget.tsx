@@ -50,7 +50,7 @@ const HeadCell = styled(TableCell)(({ theme }) => ({
  * <td>: The Table Data Cell element
  * ref¡÷(https://mui.com/material-ui/react-table/#customization)
  */
-const DataCell = styled(TableCell)(({ theme }) => ({
+const DataCell = styled(TableCell)(({ theme: _ }) => ({
   [`&.${tableCellClasses.body}`]: {
     fontSize: '1rem',
   },

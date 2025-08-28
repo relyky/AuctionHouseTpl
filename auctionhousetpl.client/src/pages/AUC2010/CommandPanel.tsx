@@ -1,6 +1,6 @@
 import type { FC } from 'react'
-import { useCallback, useState } from 'react'
-import { Box, Paper, Typography, Button, Stack, OutlinedInput, Skeleton, Alert, Autocomplete, TextField, useEventCallback } from '@mui/material';
+import { useState } from 'react'
+import { Box, Paper, Typography, Button, Stack, Skeleton, Alert, Autocomplete, TextField, useEventCallback } from '@mui/material';
 import GrowTransition from '@mui/material/Grow';
 import useAxios from 'axios-hooks';
 import axios from 'axios';
@@ -9,16 +9,6 @@ import BidStartSetupWidget from './BidStartSetupWidget';
 import useFormHand from './useFormHand';
 import Swal from 'sweetalert2';
 //import { StepEnum } from './stepenum';
-
-type StepEnum =
-  'Step1_PickLot' |
-  'Step2_StartPrice' |
-  'Step2A_IncPrice' |
-  'Step3_Bidding' |
-  'Step4_CheckBid' |
-  'Step5_Hammer';
-
-type SetStepFunc = React.Dispatch<React.SetStateAction<StepEnum>>
 
 export default function CommandPanel(props: {
   liveSt?: ILiveAuctionStatus
@@ -78,7 +68,7 @@ const Step1Widget: FC<{
             disabled={liveSt?.isLocked}
             sx={{ width: 300 }}
             value={curProfile}
-            onChange={(e, v) => {
+            onChange={(_, v) => {
               setCurProfile(v)
               if (v) {
                 // 有選到拍品才送出去。
@@ -133,7 +123,7 @@ const Step2Widget: FC<{
 
 const Step3Widget: FC<{
   liveSt?: ILiveAuctionStatus,
-}> = ({ liveSt }) => {
+}> = (_) => {
 
   const handleStopLotBidding = useEventCallback(async () => {
     // 停止競價。
@@ -179,7 +169,7 @@ const Step4Widget: FC<{
 
 const Step5Widget: FC<{
   liveSt?: ILiveAuctionStatus,
-}> = ({ liveSt }) => {
+}> = (_) => {
 
   const handleNextLotForBidding = useEventCallback(async () => {
     // 下一拍品。

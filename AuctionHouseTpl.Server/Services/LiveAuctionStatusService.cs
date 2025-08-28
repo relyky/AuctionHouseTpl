@@ -66,6 +66,7 @@ public class LiveAuctionStatusService(ILogger<LiveAuctionStatusService> _logger)
       Boolean IsHammered = (info != null);
 
       // GO
+      _logger.LogInformation("SelectLotForBidding {LotNo} IsHammered={IsHammered}", lotNo, IsHammered);
       _status = new LiveAuctionStatus
       {
         CurLotNo = lotNo,

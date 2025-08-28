@@ -1,4 +1,3 @@
-import Swal from "sweetalert2";
 
 /**
  * 競標人得標清冊

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useReducer } from "react";
-import { Alert, Box, Button, Collapse, Container, LinearProgress, Typography, useEventCallback } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Collapse, Container, LinearProgress, Stack, Toolbar, Typography, useEventCallback } from "@mui/material";
 import { useAccountState } from "../../atoms/accountAtom";
+import { delayPromise } from "../../tools/utils";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
 import type { SnackbarWidgetHandle } from "../../widgets/SnackbarWidget";
 import SnackbarWidget from "../../widgets/SnackbarWidget";
@@ -20,6 +21,7 @@ export default function AUC1010_AppForm() {
   const account = useAccountState()
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
+  const [f_bidding, setBidding] = useState<boolean>(false)
 
   const userBidPriceRef = useRef<number>(0)
 
@@ -28,29 +30,40 @@ export default function AUC1010_AppForm() {
   }, [f_starting, liveSt]);
 
   const handleBid = useEventCallback(async () => {
-    if (!liveSt) {
-      Swal.fire('無拍品資訊無法執行！');
-      return
-    }
+    try {
+      setBidding(true)
 
-    if (!account) {
-      Swal.fire('無登入者資訊無法執行！');
-      return
-    }
+      if (!liveSt) {
+        Swal.fire('無拍品資訊無法執行！');
+        return
+      }
 
-    const bidMsg: IBidMsg = {
-      lotNo: liveSt.curLotNo,
-      bidderNo: account.bidderNo,
-      bidPrice: userBidPriceRef.current, // liveSt.curBidPrice + liveSt.bidIncrement,
-      bidOpenSn: liveSt.bidOpenSn,
-    }
+      if (!account) {
+        Swal.fire('無登入者資訊無法執行！');
+        return
+      }
 
-    const response = await axios.post<string>(`/api/Bidder/SubmitBid`, bidMsg)
-    //console.debug('registerAsync', response)
-    if (response.status === 200 && response.data === 'SUCCESS') {
-      snackbarRef.current?.ShowToast('已送出出價', 'success');
-    } else {
-      Swal.fire('出價失敗！', response.data, 'error');
+      const bidMsg: IBidMsg = {
+        lotNo: liveSt.curLotNo,
+        bidderNo: account.bidderNo,
+        bidPrice: userBidPriceRef.current, // liveSt.curBidPrice + liveSt.bidIncrement,
+        bidOpenSn: liveSt.bidOpenSn,
+      }
+
+      const response = await axios.post<string>(`/api/Bidder/SubmitBid`, bidMsg)
+      //console.debug('registerAsync', response)
+      if (response.status === 200 && response.data === 'SUCCESS') {
+        snackbarRef.current?.showToast(`已出價 ${bidMsg.bidPrice}`, 'success');
+        await delayPromise(1993) // 稍等不讓連按
+      } else {
+        Swal.fire('出價失敗！', response.data, 'error');
+      }
+    } catch (err) {
+      console.error('出價出現例外！', { err })
+      Swal.fire('出價出現例外！')
+    }
+    finally {
+      setBidding(false)
     }
   })
 
@@ -62,17 +75,25 @@ export default function AUC1010_AppForm() {
   }
 
   if (!liveSt) {
-    return <Alert severity='warning' sx={{ mx: 3, my: 6 }}>
-      拍賣官未選取拍品。
-    </Alert>
+    return (
+      <Container component="main" maxWidth='xs'>
+        <Stack mt='30vh'>
+          <Typography variant='h4' textAlign='center' gutterBottom>競標出價</Typography>
+          <Alert severity='info' sx={{ mx: 3 }}>
+            拍賣官未選取拍品。
+          </Alert>
+        </Stack>
+      </Container>
+    )
   }
 
   return (
     <Container component="main" maxWidth='xs' sx={{ outline: 'dashed 1px red' }}>
-      <Typography variant='h4'>
-        <span>AUC1010 競標出價</span>
+      <Toolbar sx={{ gap: 2 }}>
+        <Typography variant='h4'>競標出價</Typography>
         <StreamIcon color={f_streaming ? 'primary' : 'disabled'} titleAccess='拍品推送' />
-      </Typography>
+      </Toolbar>
+
       {f_starting && <LinearProgress color='warning' />}
 
       <CurLotPanel liveSt={liveSt} />
@@ -83,8 +104,9 @@ export default function AUC1010_AppForm() {
       {liveSt && <BidPriceInputWidget liveSt={liveSt} disabled={f_disabled} onChange={(v) => userBidPriceRef.current = v} />}
 
       <Box sx={{ textAlign: 'center' }}>
-        <Button size='large' variant='contained' color='primary'
-          onClick={handleBid} disabled={f_disabled}>
+        <Button variant='contained' color='primary' sx={{ px: 4, py: 1.25, fontSize: '1.25em' }}
+          loadingIndicator={<CircularProgress size={32} color="inherit" />}
+          onClick={handleBid} disabled={f_disabled} loading={f_bidding}>
           出價
         </Button>
       </Box>

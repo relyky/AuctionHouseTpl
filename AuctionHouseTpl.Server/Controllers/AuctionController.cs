@@ -59,6 +59,8 @@ public class AuctionController(
 
     //※ 錯誤一律以 400 BadRequest 傳回錯誤訊息。
     if (msg != "SUCCESS") return BadRequest(msg);
+
+    _logger.LogInformation("LockLotForBidding");
     return Ok(msg);
   }
 

@@ -9,7 +9,7 @@ export default function CurLotValidBidWidget(props: {
   lotNo: string,
   lastUpdDtm?: string, // 上次變動時間。只是用來通知該刷新資料了
 }) {
-  const [{ data: bidList, loading, error }, refetch] = useAxios<IBiddingEvent[]>({
+  const [{ data: bidList, loading: _1, error: _2 }, refetch] = useAxios<IBiddingEvent[]>({
     url: `/api/Broadcast/QryLotValidBiddingList/${props.lotNo}`,
     method: 'POST',
   });
