@@ -19,7 +19,7 @@ export default function CurLotLastBidPanel(props: {
 
   return (
     <CurLotLastBidWidget
-      lotNo={liveSt.curLotNo}
+      liveSt={liveSt}
       lastUpdDtm={liveSt.lastBiddingEventUpdDtm} />
   )
 }
@@ -29,19 +29,20 @@ export default function CurLotLastBidPanel(props: {
  * 現在拍品最高出價
  */
 function CurLotLastBidWidget(props: {
-  lotNo: string,
+  liveSt: ILiveAuctionStatus
   lastUpdDtm?: string, // 上次變動時間。只是用來通知該刷新資料了
 }) {
+  const { liveSt } = props;
   const handler = useFormHand()
   const [f_debug, toggleDebug] = useReducer(f => !f, false);
 
   const [{ data: bid, loading, error }, refetch] = useAxios<IBiddingEvent>({
-    url: `/api/Broadcast/GetLotLastValidBid/${props.lotNo}`,
+    url: `/api/Broadcast/GetLotLastValidBid/${liveSt.curLotNo}`,
     method: 'POST',
   });
 
   const [{ data: hammer, loading: loading2, error: error2 }, refetch2] = useAxios<IHammeredRecord>({
-    url: `/api/Broadcast/GetLotHammeredRecord/${props.lotNo}`,
+    url: `/api/Broadcast/GetLotHammeredRecord/${liveSt.curLotNo}`,
     method: 'POST',
   });
 
@@ -76,7 +77,8 @@ function CurLotLastBidWidget(props: {
 
   // render
   const renderHammered = Boolean(hammer)
-  const renderLastBid = Boolean(bid) && !Boolean(hammer)
+  const renderBidding = Boolean(bid) && !Boolean(hammer) && liveSt.step !== 'Step4_CheckBid'
+  const renderCheckBid = Boolean(bid) && !Boolean(hammer) && liveSt.step === 'Step4_CheckBid'
   const renderNoBid = !Boolean(bid) && !Boolean(hammer)
   return (
     <Paper sx={{ p: 2 }}>
@@ -97,7 +99,17 @@ function CurLotLastBidWidget(props: {
           </Box>
         </Box>}
 
-      {renderLastBid &&
+      {renderBidding &&
+        <Box>
+          <Typography variant='h2' textAlign='center'>
+            {formatBidPrice}
+          </Typography>
+          <Box typography='h3' textAlign='center'>
+            競價中
+          </Box>
+        </Box>}
+
+      {renderCheckBid &&
         <Box>
           <Typography variant='h2' textAlign='center'>
             {formatBidPrice}

@@ -5,7 +5,8 @@
 本專案 (`AuctionHouseTpl`) 是一個功能完整的即時線上拍賣平台範本。它採用了現代化的前後端分離架構，旨在展示如何結合 .NET 後端與 React 前端來打造一個具備即時互動能力的 Web 應用程式。
 
 - **核心功能**: 即時拍賣、線上競標、拍賣品管理。
-- **主要角色**: 拍賣官 (Auctioneer)、競標者 (Bidder)。
+- **主要角色**: 拍賣官(Auctioneer)、競標者(Bidder)。
+- **使用者介面要求**: 競標者的使用者介面需以手機應用來設計。拍賣官的使用者介面則是網頁應用來設計。
 
 ## 技術棧 (Technology Stack)
 
@@ -16,6 +17,7 @@
   - React 19
   - Vite (建置工具)
   - Jotai (用於狀態管理，根據 `*Atom.ts` 檔案)
+  - Material UI 7 (CSS Framework)
 - **資料庫 (Database)**:
   - 一個獨立的 C# 類別庫 (`Vista.DB`) 用於定義資料模型，可能搭配 Entity Framework Core 或 Dapper 使用。
 

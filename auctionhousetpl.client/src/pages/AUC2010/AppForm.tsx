@@ -66,7 +66,7 @@ export default function AUC2010_AppForm() {
             <Typography variant='h4' textAlign='center'>{liveSt?.curBidPrice}<small> + {liveSt?.bidIncrement}</small></Typography>
           </Paper>
 
-          <DetermineValidBid liveSt={liveSt} />
+          {liveSt && <DetermineValidBid liveSt={liveSt} />}
         </Stack>
       </Box>
 

@@ -10,7 +10,7 @@ import CheckIcon from '@mui/icons-material/Star';
 import BlankIcon from '@mui/icons-material/StarBorder';
 
 export default function DetermineValidBid(props: {
-  liveSt?: ILiveAuctionStatus
+  liveSt: ILiveAuctionStatus
 }) {
   const { liveSt } = props;
   const [f_loading, setLoading] = useState<Boolean>(false)
@@ -42,7 +42,7 @@ export default function DetermineValidBid(props: {
   })
 
   const determineBiddingEvent = useEventCallback(async (bid: IBiddingEvent) => {
-    if (liveSt?.step == 'Step4_CheckBid') {
+    if (liveSt.step == 'Step4_CheckBid') {
       const info = await handler.toggleBiddingEventValid(bid)
       if (!info) return;
       setBidList(bidList.map(b => b.biddingSn === info.biddingSn ? info : b))
@@ -51,12 +51,17 @@ export default function DetermineValidBid(props: {
     }
   });
 
+  // 當 BidOpenSn 變更時就清除現在出價清單
+  useEffect(() => {
+    setBidList([])
+  },[liveSt.bidOpenSn])
+
   // 當切換到 step4 就刷新狀態。
   useEffect(() => {
-    if (liveSt?.step === 'Step4_CheckBid') {
+    if (liveSt.step === 'Step4_CheckBid') {
       refreshBiddingEvent()
     }
-  }, [liveSt?.step]);
+  }, [liveSt.step]);
 
   //# go render
   if (!liveSt) {
@@ -73,7 +78,7 @@ export default function DetermineValidBid(props: {
         </Button>
       </Toolbar>
       {f_loading && <LinearProgress color='info' />}
-      {bidList.length === 0 && <Alert severity='info'>此輪無出價</Alert>}
+      {bidList.length === 0 && <Alert severity='info'>此輪無出價或競價中</Alert>}
       <List dense>
         {bidList.map((bid) => (
           <ListItem key={bid.biddingSn} disablePadding secondaryAction={bid.isValid == 'Y' ? <CheckIcon color='primary' /> : <BlankIcon />} >

@@ -144,7 +144,7 @@ SELECT COUNT(*)
 
     // 同一輪開啟的競價只能一筆有效。
     if (info.IsValid == "Y" && validCount > 0)
-      return BadRequest("同一輪競價只能一筆有效。");
+      return BadRequest("同一輪競價只能一筆有效。先先取消原有效競價");
 
     conn.UpdateEx<BiddingEvent>(info, new { BiddingSn, LotNo, BidOpenSn }, txn);
     txn.Commit();
