@@ -42,12 +42,12 @@ export default function DetermineValidBid(props: {
   })
 
   const determineBiddingEvent = useEventCallback(async (bid: IBiddingEvent) => {
-    if (liveSt.step == 'Step4_CheckBid') {
+    if (liveSt.step == 'Step3_Bidding' || liveSt.step == 'Step4_CheckBid') {
       const info = await handler.toggleBiddingEventValid(bid)
       if (!info) return;
       setBidList(bidList.map(b => b.biddingSn === info.biddingSn ? info : b))
     } else {
-      toast.warn('步驟 4 才可操作！')
+      toast.warn('步驟 3/4 才可操作！')
     }
   });
 

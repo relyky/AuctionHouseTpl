@@ -22,7 +22,7 @@ export default function CustomButtonLab() {
     <Box sx={{ textAlign: 'center', m: 4 }}>
       <Switch
         checked={f_disabled}
-        onChange={(e, chk) => setDisabled(chk)}
+        onChange={(_, chk) => setDisabled(chk)}
         color="primary"
         sx={{ m: 2 }}
       />
