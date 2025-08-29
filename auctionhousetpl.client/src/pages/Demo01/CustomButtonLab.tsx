@@ -1,16 +1,19 @@
 import { Box, Button, CircularProgress, Switch, useEventCallback } from '@mui/material';
 import { useState } from 'react';
 import Swal from 'sweetalert2';
+import useSound from 'use-sound';
 
 export default function CustomButtonLab() {
   const [f_bidding, setBidding] = useState<boolean>(false)
   const [f_disabled, setDisabled] = useState<boolean>(false)
+  const [play] = useSound('/sounds/message-13716.mp3');
 
   const handleBid = useEventCallback(async () => {
     try {
       setBidding(true)
       await new Promise(resolve => setTimeout(resolve, 1600))
-      Swal.fire('出價成功。')
+      play();
+      Swal.fire('出價成功。');
     } catch (err) {
       Swal.fire('出價失敗！')
     } finally {

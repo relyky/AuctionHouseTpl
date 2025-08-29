@@ -1,13 +1,15 @@
-import { useMemo, useRef, useState, useReducer } from "react";
+import type { FC } from 'react'
+import { useMemo, useReducer, useRef, useState } from "react";
 import { Alert, Box, Button, CircularProgress, Collapse, Container, LinearProgress, Stack, Toolbar, Typography, useEventCallback } from "@mui/material";
 import { useAccountState } from "../../atoms/accountAtom";
-import { delayPromise } from "../../tools/utils";
 import { useBroadcastStream } from "../../hooks/useBroadcastStream";
+import { delayPromise } from "../../tools/utils";
 import type { SnackbarWidgetHandle } from "../../widgets/SnackbarWidget";
-import SnackbarWidget from "../../widgets/SnackbarWidget";
 import axios from 'axios';
+import useSound from 'use-sound';
 import Swal from 'sweetalert2';
-import CurLotPanel from '../AUC3010/CurLotPannel'
+import CurLotPanel from '../AUC3010/CurLotPannel';
+import SnackbarWidget from "../../widgets/SnackbarWidget";
 import BidPriceInputWidget from './BidPriceInputWidget';
 // icons
 import StreamIcon from '@mui/icons-material/RunCircle';
@@ -19,6 +21,7 @@ export default function AUC1010_AppForm() {
   const [f_debug, toggleDebug] = useReducer(f => !f, false);
   const snackbarRef = useRef<SnackbarWidgetHandle>(null);
   const account = useAccountState()
+  const [playSound] = useSound('/sounds/message-13716.mp3');
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
   const [f_bidding, setBidding] = useState<boolean>(false)
@@ -53,6 +56,7 @@ export default function AUC1010_AppForm() {
       const response = await axios.post<string>(`/api/Bidder/SubmitBid`, bidMsg)
       //console.debug('registerAsync', response)
       if (response.status === 200 && response.data === 'SUCCESS') {
+        playSound();
         snackbarRef.current?.showToast(`已出價 ${bidMsg.bidPrice}`, 'success');
         await delayPromise(1993) // 稍等不讓連按
       } else {
@@ -104,11 +108,9 @@ export default function AUC1010_AppForm() {
       {liveSt && <BidPriceInputWidget liveSt={liveSt} disabled={f_disabled} onChange={(v) => userBidPriceRef.current = v} />}
 
       <Box sx={{ textAlign: 'center' }}>
-        <Button variant='contained' color='primary' sx={{ px: 4, py: 1.25, fontSize: '1.25em' }}
-          loadingIndicator={<CircularProgress size={32} color="inherit" />}
-          onClick={handleBid} disabled={f_disabled} loading={f_bidding}>
-          出價
-        </Button>
+        <BidButton handleBid={handleBid}
+          disabled={f_disabled}
+          bidding={f_bidding} />
       </Box>
 
       <Button size='small' onClick={toggleDebug}>for debug</Button>
@@ -121,3 +123,16 @@ export default function AUC1010_AppForm() {
     </Container>
   )
 }
+
+//---------------------------
+const BidButton: FC<{
+  handleBid: () => void,
+  bidding: boolean,
+  disabled: boolean,
+}> = ({ handleBid, bidding, disabled }) => (
+  <Button variant='contained' color='primary' sx={{ px: 4, py: 1.25, fontSize: '1.25em' }}
+    loadingIndicator={<CircularProgress size={32} color="inherit" />}
+    onClick={handleBid} disabled={disabled} loading={bidding}>
+    出價
+  </Button>
+)
