@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Box, Button, ButtonGroup, OutlinedInput, useEventCallback } from '@mui/material';
 
 export default function BidPriceInputWidget(props: {
+  lastBidMsg: IBidMsg | null
   liveSt: ILiveAuctionStatus
   disabled: boolean // 可否出價
   onChange: (userBidPrice: number) => void
 }) {
-  const { liveSt, disabled } = props
+  const { liveSt, disabled, lastBidMsg } = props
   const [userBidPrice, setUserBidPrice] = useState<number>(0)
 
   const handleIncrease = useEventCallback((incN: number) => {
@@ -26,8 +27,12 @@ export default function BidPriceInputWidget(props: {
   ), [userBidPrice, liveSt])
 
   useEffect(() => {
+    console.log('BidPriceInputWidget.useEffect', { liveSt, lastBidMsg })
     if (liveSt.step === 'Step3_Bidding') {
-      setUserBidPrice(liveSt.curBidPrice)
+      if (lastBidMsg && lastBidMsg.lotNo === liveSt.curLotNo)
+        setUserBidPrice(lastBidMsg.bidPrice) //# 畫面刷新時保留上次出價金額。
+      else
+        setUserBidPrice(liveSt.curBidPrice)
     }
   }, [liveSt.step, liveSt.bidOpenSn])
 
@@ -45,7 +50,7 @@ export default function BidPriceInputWidget(props: {
         readOnly
         sx={{ mb: 1, width: '100%' }}
         inputProps={{
-          style: { textAlign: 'center', fontSize: '2em', padding:'8px' },
+          style: { textAlign: 'center', fontSize: '2em', padding: '8px' },
           min: 1000,
           step: 1000,
         }}

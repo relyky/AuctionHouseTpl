@@ -11,6 +11,8 @@ import Swal from 'sweetalert2';
 import CurLotPanel from '../AUC3010/CurLotPannel';
 import SnackbarWidget from "../../widgets/SnackbarWidget";
 import BidPriceInputWidget from './BidPriceInputWidget';
+import { auc1010Atom, type IAUC1010_FormState } from './atom';
+import { useAtom } from 'jotai';
 // icons
 import StreamIcon from '@mui/icons-material/RunCircle';
 
@@ -25,6 +27,7 @@ export default function AUC1010_AppForm() {
   const [liveSt, setLiveStatus] = useState<ILiveAuctionStatus>();
   const [f_starting, f_streaming] = useBroadcastStream(setLiveStatus);
   const [f_bidding, setBidding] = useState<boolean>(false)
+  const [formData, setFormData] = useAtom(auc1010Atom)
 
   const userBidPriceRef = useRef<number>(0)
 
@@ -55,7 +58,9 @@ export default function AUC1010_AppForm() {
 
       const response = await axios.post<string>(`/api/Bidder/SubmitBid`, bidMsg)
       //console.debug('registerAsync', response)
+
       if (response.status === 200 && response.data === 'SUCCESS') {
+        setFormData({ lastBidMsg: bidMsg })
         playSound();
         snackbarRef.current?.showToast(`已出價 ${bidMsg.bidPrice}`, 'success');
         await delayPromise(1993) // 稍等不讓連按
@@ -105,7 +110,10 @@ export default function AUC1010_AppForm() {
       <Typography variant='subtitle1' textAlign='center'>出價金額<small> + 一刀增額</small></Typography>
       <Typography variant='h5' textAlign='center'>{liveSt.curBidPrice}<small> + {liveSt.bidIncrement}</small></Typography>
 
-      {liveSt && <BidPriceInputWidget liveSt={liveSt} disabled={f_disabled} onChange={(v) => userBidPriceRef.current = v} />}
+      {liveSt && <BidPriceInputWidget
+        lastBidMsg={formData.lastBidMsg}
+        liveSt={liveSt} disabled={f_disabled}
+        onChange={(v) => userBidPriceRef.current = v} />}
 
       <Box sx={{ textAlign: 'center' }}>
         <BidButton handleBid={handleBid}
