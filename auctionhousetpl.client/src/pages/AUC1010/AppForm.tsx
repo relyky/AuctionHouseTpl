@@ -113,6 +113,10 @@ export default function AUC1010_AppForm() {
           bidding={f_bidding} />
       </Box>
 
+      {/* 畫面版次 for debug */}
+      <Box typography='body2' color='text.secondary' sx={{ float: 'right' }} >
+        v08291618
+      </Box>
       <Button size='small' onClick={toggleDebug}>for debug</Button>
       <Collapse in={f_debug}>
         <pre>accountState:{JSON.stringify(account, null, 2)}</pre>

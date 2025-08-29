@@ -16,6 +16,7 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   /// 中斷請求控制器，用於取消正在進行的請求。
   /// ref→(https://developer.mozilla.org/zh-TW/docs/Web/API/AbortController)
   const abortRef = useRef<AbortController>(null)
+  const doneRef = useRef<boolean>(false);
 
   const startDataStream = useCallback(async () => {
     try {
@@ -39,6 +40,7 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
           if (done) {
             console.log('stream end')
             abortRef.current = null;
+            doneRef.current = true;
             break;
           }
 
@@ -66,7 +68,7 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
       }
 
       // SUCCESS: 正常結束串流
-      console.info('stream finished','正常結束串流');
+      console.info('stream finished', '正常結束串流');
       setStreaming(false);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -93,7 +95,23 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
         abortRef.current = null;
       }
     }
-  }, [f_starting, f_streaming]);
+  }, []);
+
+  /**
+   * 自動重啟串流機制。
+   * 若正常結束，則在 3 秒後自動重啟串流。
+   */
+  useEffect(() => {
+    if (doneRef.current === true) {
+      setTimeout(() => {
+        if (doneRef.current === true) {
+          doneRef.current = false;
+          startDataStream()
+            .then(() => console.info('restartDataStream.DONE'))
+            .catch(err => console.error('restartDataStream.CATCH', { err }));        } 
+      }, 3000);
+    }
+  }, [doneRef.current]);
 
   return [f_starting, f_streaming];
 }
@@ -224,7 +242,6 @@ async function qryBiddingEvent(baseBiddingSn: number) {
 export function useBiddingEventPump(notifier: (info: IBiddingEvent) => void)
   : [f_pumping: boolean, baseBiddingSn: number, resetBaseState: () => void] {
   const [{ baseBiddingSn }, setBaseBiddingSn] = useAtom(baseBiddingSnAtom)
-  console.log('baseBiddingSnAtom', baseBiddingSn)
   const [f_pumping, setPumping] = useState<boolean>(false);
   //const [baseBiddingSn, setBaseBiddingSn] = useState<number>(320);
 

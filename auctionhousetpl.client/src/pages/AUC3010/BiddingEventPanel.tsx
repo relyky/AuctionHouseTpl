@@ -36,7 +36,7 @@ const BiddingEventPanel = forwardRef<BiddingEventPanelRef, {}>((_, ref) => {
     },
   }), []); // 依賴項為空陣列，因為 setItemList 是穩定的
 
-  console.debug('BiddingEventPanel.render', { itemList })
+  //console.debug('BiddingEventPanel.render', { itemList })
   return (
     <Box>
       <List dense subheader={<ListSubheader>出價訊息近10筆</ListSubheader>}>
