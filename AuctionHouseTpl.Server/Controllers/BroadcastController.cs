@@ -30,9 +30,6 @@ public class BroadcastController(
   [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
   public async IAsyncEnumerable<LiveAuctionStatus> RequestLiveAuctionStream()
   {
-    // Set headers for SSE - 部署到 IIS 後設定串流不中斷
-    Response.Headers.Append("Connection", "keep-alive");
-
     uint lastRowversion = 0; // 上次回應版次
 
     while (!ControllerContext.HttpContext.RequestAborted.IsCancellationRequested)
@@ -65,12 +62,6 @@ public class BroadcastController(
   [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
   public async IAsyncEnumerable<BiddingEvent> RequestBiddingEventStream(int baseBiddingSn)
   {
-    // Set headers for SSE - 部署到 IIS 後設定串流不中斷
-    Response.Headers.Append("Content-Type", "text/event-stream");
-    Response.Headers.Append("Cache-Control", "no-cache");
-    Response.Headers.Append("Connection", "keep-alive");
-    await Response.Body.FlushAsync(); // Flush the headers to the client
-
     while (!ControllerContext.HttpContext.RequestAborted.IsCancellationRequested)
     {
       while(_liveSvc.BroadcastBiddingEventBubble.TryDequeue(out var bidEvent))

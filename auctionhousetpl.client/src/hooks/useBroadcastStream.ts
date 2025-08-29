@@ -46,7 +46,10 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
           console.debug('Received.chunk', chunk);
 
           // 最後一個 chunk === ']' 不處理。
-          if (chunk === ']') continue;
+          if (chunk === ']') {
+            console.log("stream received ']' end code.")
+            continue;
+          }
 
           // chunk 解析 => IForecast ※只會有一訊息物件。
           const json = chunk.slice(1); // 解析出單元 JSON 字串。
@@ -63,6 +66,7 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
       }
 
       // SUCCESS: 正常結束串流
+      console.info('stream finished','正常結束串流');
       setStreaming(false);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -77,10 +81,10 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
   }, [notifier]);
 
   useEffect(() => {
-    if (!abortRef.current)
+    if (!abortRef.current && !f_starting && !f_streaming)
       startDataStream()
-        .then(() => console.log('startDataStream.DONE'))
-        .catch(err => console.log('startDataStream.CATCH', { err }));
+        .then(() => console.info('startDataStream.DONE'))
+        .catch(err => console.error('startDataStream.CATCH', { err }));
 
     return () => {
       if (abortRef.current) {
@@ -89,7 +93,7 @@ export function useBroadcastStream(notifier: (info: ILiveAuctionStatus) => void)
         abortRef.current = null;
       }
     }
-  }, []);
+  }, [f_starting, f_streaming]);
 
   return [f_starting, f_streaming];
 }
