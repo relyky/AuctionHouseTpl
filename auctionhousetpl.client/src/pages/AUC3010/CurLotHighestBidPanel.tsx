@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useReducer } from 'react'
+import { useRef, useEffect, useMemo, useReducer } from 'react'
+import type { FC } from 'react'
 import { Paper, Box, Typography, LinearProgress, Button, Collapse, Alert, Skeleton } from "@mui/material"
 import useAxios from 'axios-hooks'
+import { useCountUp } from 'react-countup';
 
 export default function CurLotHighestBidPanel(props: {
   liveSt?: ILiveAuctionStatus
@@ -48,23 +50,11 @@ function CurLotHighestBidWidget(props: {
     refetch2()
   }, [props.lastUpdDtm])
 
-  /** 最高出價格式化 */
-  const formatBidPrice = useMemo(() => {
-    if (hammer && hammer.bidResult === 'Hammered') {
-      return new Intl.NumberFormat('zh-TW', {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(hammer.hammerPrice); // "1,234,567"
-
-    } else if (bid) {
-      return new Intl.NumberFormat('zh-TW', {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(bid.bidPrice); // "1,234,567"
-
-    } else {
-      return ''
-    }
+  /** 最高出價 */
+  const highestBidPrice = useMemo(() => {
+    return (hammer && hammer.bidResult === 'Hammered') ? hammer.hammerPrice
+      : (bid) ? bid.bidPrice
+        : 0;
   }, [bid, hammer])
 
   // render
@@ -78,33 +68,25 @@ function CurLotHighestBidWidget(props: {
       {error && <Alert color='error'>{error.message}</Alert>}
       {error2 && <Alert color='error'>{error2.message}</Alert>}
 
+      {(renderHammered || renderLastBid) &&
+        <CountUpWidget end={highestBidPrice} />}
+
       {renderHammered &&
-        <Box>
-          <Typography variant='h2' textAlign='center'>
-            {formatBidPrice}
-          </Typography>
-          <Box typography='h3' textAlign='center'>
-            {hammer?.bidResult === 'Hammered' ? '落槌成交'
-              : hammer?.bidResult === 'Passed' ? '流標'
-                : hammer?.bidResult}
-          </Box>
+        <Box typography='h3' textAlign='center'>
+          {hammer?.bidResult === 'Hammered' ? '落槌成交'
+            : hammer?.bidResult === 'Passed' ? '流標'
+              : hammer?.bidResult}
         </Box>}
 
       {renderLastBid &&
-        <Box>
-          <Typography variant='h2' textAlign='center'>
-            {formatBidPrice}
-          </Typography>
-          <Box typography='h3' textAlign='center'>
-            競價中
-          </Box>
+        <Box typography='h3' textAlign='center'>
+          競價中
         </Box>}
 
       {renderNoBid &&
         <Typography variant='h3' textAlign='center'>
           尚無出價
         </Typography>}
-
 
       <Button size='small' onClick={toggleDebug}>for debug</Button>
       <Collapse in={f_debug}>
@@ -113,5 +95,23 @@ function CurLotHighestBidWidget(props: {
         <pre>bid: {JSON.stringify(bid, null, ' ')}</pre>
       </Collapse>
     </Paper>
+  )
+}
+
+//-------------------------------------
+const CountUpWidget: FC<{
+  end: number
+}> = ({ end }) => {
+  const countUpRef = useRef<HTMLDivElement | null>(null);
+  const hand = useCountUp({ ref: countUpRef as any, end: end });
+
+  useEffect(() => {
+    hand.update(end)
+  }, [end])
+
+  return (
+    <Typography variant='h2' textAlign='center'>
+      <Box component='span' ref={countUpRef} />
+    </Typography>
   )
 }
