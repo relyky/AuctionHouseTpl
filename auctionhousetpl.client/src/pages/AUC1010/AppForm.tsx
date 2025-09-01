@@ -11,7 +11,7 @@ import Swal from 'sweetalert2';
 import CurLotPanel from '../AUC3010/CurLotPannel';
 import SnackbarWidget from "../../widgets/SnackbarWidget";
 import BidPriceInputWidget from './BidPriceInputWidget';
-import { auc1010Atom, type IAUC1010_FormState } from './atom';
+import { auc1010Atom } from './atom';
 import { useAtom } from 'jotai';
 // icons
 import StreamIcon from '@mui/icons-material/RunCircle';

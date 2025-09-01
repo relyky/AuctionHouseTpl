@@ -11,6 +11,7 @@ import Swal from 'sweetalert2';
 import TableWidget from './TableWidget';
 import CommandPanel from './CommandPanel';
 import CustomButtonLab from './CustomButtonLab';
+import CountUpLab from './CountUpLab';
 // Material-UI icons
 import StartIcon from '@mui/icons-material/NotStarted';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -31,6 +32,9 @@ export default function Demo01_AppForm() {
 
       <Divider />
       <CommandPanel />
+
+      <Divider />
+      <CountUpLab />
 
       <Divider />
 
