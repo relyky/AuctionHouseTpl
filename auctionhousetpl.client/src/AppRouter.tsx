@@ -10,6 +10,7 @@ import AuctionLayout from "./layout/AuctionLayout";
 import Home from './pages/home/AppForm'
 import LotsPage from './pages/lots/AppForm';
 import Demo01 from './pages/Demo01/AppForm';
+import Demo02 from './pages/Demo02/AppForm';
 import ACU1010 from './pages/AUC1010/AppForm';
 import ACU1020 from './pages/AUC1020/AppForm';
 import ACU1030 from './pages/AUC1030/AppForm';
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
       { path: "auc1010", element: <ACU1010 /> },
       { path: "auc1020", element: <ACU1020 /> },
       { path: "auc1030", element: <ACU1030 /> },
+      { path: "demo02", element: <Demo02 /> },
     ]
   },
   {

@@ -21,6 +21,9 @@ export default function MainLayout() {
         <NavLink to="/demo01" target='_blank'>
           Demo01
         </NavLink>
+        <NavLink to="/bidder/demo02" target='_blank'>
+          Demo02
+        </NavLink>
         <NavLink to="/lots" target='_blank'>
           拍品展覽
         </NavLink>
