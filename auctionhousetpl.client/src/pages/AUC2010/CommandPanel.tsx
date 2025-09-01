@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Box, Paper, Typography, Button, Stack, Skeleton, Alert, Autocomplete, TextField, useEventCallback } from '@mui/material';
 import GrowTransition from '@mui/material/Grow';
 import useAxios from 'axios-hooks';
@@ -8,6 +8,7 @@ import BidIncSetupWidget from './BidIncSetupWidget';
 import BidStartSetupWidget from './BidStartSetupWidget';
 import useFormHand from './useFormHand';
 import Swal from 'sweetalert2';
+import { useCountdown } from 'usehooks-ts';
 //import { StepEnum } from './stepenum';
 
 export default function CommandPanel(props: {
@@ -124,18 +125,31 @@ const Step2Widget: FC<{
 const Step3Widget: FC<{
   liveSt?: ILiveAuctionStatus,
 }> = (_) => {
+  const [countUp, handCountUp] = useCountdown({ countStart: 0, countStop: Infinity, intervalMs: 100, isIncrement: true })
+
+  const formatedCountUp = useMemo(() => {
+    const totalSeconds = Math.floor(countUp / 10);
+    const tenths = countUp % 10;
+    const seconds = totalSeconds % 60;
+    const minutes = Math.floor(totalSeconds / 60);
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
+  }, [countUp])
 
   const handleStopLotBidding = useEventCallback(async () => {
     // 停止競價。
     await axios.post(`/api/Auction/StopBidding`)
   })
 
+  useEffect(() => {
+    handCountUp.startCountdown()
+  }, [])
+
   return (
     <GrowTransition in>
       <Paper sx={{ p: 1 }}>
         <Typography variant='subtitle2' color='textSecondary' textAlign='center'>Step 3 競標人出價</Typography>
         <Stack direction='row' justifyContent='center' alignItems='center' gap={2}  >
-          <Box color='info.main'>(倒數計時)</Box>
+          <Box color='info.main'>(計時 {formatedCountUp})</Box>
           <Button onClick={handleStopLotBidding}>停止競價</Button>
         </Stack>
       </Paper>
