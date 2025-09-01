@@ -12,6 +12,7 @@ import TableWidget from './TableWidget';
 import CommandPanel from './CommandPanel';
 import CustomButtonLab from './CustomButtonLab';
 import CountUpLab from './CountUpLab';
+import QrCodeWidget from '../../widgets/QrCodeWidget';
 // Material-UI icons
 import StartIcon from '@mui/icons-material/NotStarted';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -20,7 +21,7 @@ export default function Demo01_AppForm() {
   const counterValue = useAtomValue(counterAtom)
   const [forecasts, setForecasts] = useState<IForecast[]>([]);
   const [f_loading, setLoading] = useState<boolean>(false);
-  const [toggleDataStream, f_starting, f_streaming] = useDataStream((forecast:IForecast) => {
+  const [toggleDataStream, f_starting, f_streaming] = useDataStream((forecast: IForecast) => {
     toast(`YES ${forecast.date} ${forecast.temperatureC}°C  ${forecast.temperatureF}°F ${forecast.summary}`)
   });
 
@@ -34,6 +35,9 @@ export default function Demo01_AppForm() {
       <CommandPanel />
 
       <Divider />
+      <QrCodeWidget value='https://www.asiavista.com.tw' style={{ width: 250 }} />
+
+      <Divider />
       <CountUpLab />
 
       <Divider />
@@ -42,8 +46,21 @@ export default function Demo01_AppForm() {
         <Paper sx={{ p: 4 }}>1</Paper>
         <Paper sx={{ p: 4 }}>2</Paper>
         <Paper sx={{ p: 4 }}>3</Paper>
-        <Paper sx={{ p: 4 }}>4</Paper>
-        <Paper sx={{ p: 4 }}>5</Paper>
+        <Paper sx={{ p: 4 }}>
+          <QrCodeWidget value='https://www.asiavista.com.tw'
+            imageSrc='vite.svg'
+            bgColor='#FFF0F5' //（淡粉）
+            fgColor='#C71585' //（梅紅）
+            style={{ width: 250 }}
+          />
+        </Paper>
+        <Paper sx={{ p: 4 }}>
+          <QrCodeWidget value='https://www.asiavista.com.tw'
+            imageSrc='vite.svg'
+            bgColor='#FFF8E7' // 摩卡棕
+            fgColor='#5C4B51' // 奶油米
+            style={{ width: 250 }} />
+        </Paper>
       </Box>
 
       <Divider />
@@ -54,8 +71,8 @@ export default function Demo01_AppForm() {
 
       <Button onClick={toggleDataStream} disabled={f_starting}
         startIcon={f_streaming ? <SpinningIcon /> : <StartIcon />}>
-        {f_streaming ? '停止天氣預報串流' : '啟動天氣預報串流'}         
-      </Button>      
+        {f_streaming ? '停止天氣預報串流' : '啟動天氣預報串流'}
+      </Button>
 
       {f_loading && <LinearProgress color='info' />}
       <TableWidget forecasts={forecasts} />
